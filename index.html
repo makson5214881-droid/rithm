@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ритм — трекер привычек</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#EEF1F8;--bg2:#E3E8FA;--surface:#fff;--ink:#14203A;--muted:#66718C;--line:#DAE0EE;--accent:#4C6FFF;--on-accent:#fff;--ok:#0E9F8A;--track:#DDE3F0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A0F24;--bg2:#17204A;--surface:#141B36;--ink:#EEF1FA;--muted:#9AA5C4;--line:#232D54;--accent:#8EA6FF;--on-accent:#0A0F24;--ok:#4FE3C8;--track:#26305A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A0F24;--bg2:#17204A;--surface:#141B36;--ink:#EEF1FA;--muted:#9AA5C4;--line:#232D54;--accent:#8EA6FF;--on-accent:#0A0F24;--ok:#4FE3C8;--track:#26305A;color-scheme:dark}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 16px/1.4 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(120% 60% at 80% 0,var(--bg2),transparent 70%),var(--bg);background-attachment:fixed}
+main{max-width:480px;margin:0 auto;padding:14px 16px 48px;position:relative;z-index:1}
+body::before{content:'';position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%238EA6FF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z'/%3E%3Cpath d='M86 20c6 8 9 12 9 17a9 9 0 0 1-18 0c0-5 3-9 9-17z'/%3E%3Cpath d='M30 84c10-14 26-14 34-8-4 12-16 18-34 8zM30 84l-8 10'/%3E%3Cpath d='M92 88l6 7 12-14'/%3E%3Ccircle cx='60' cy='56' r='5'/%3E%3Cpath d='M58 106l-2-6 6-1z'/%3E%3C/svg%3E");opacity:.13;pointer-events:none;z-index:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px}
+.me{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 5px;flex:1;min-width:0;text-align:left}
+.av{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:800;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.me b{display:block;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me small{color:var(--muted);font-size:12px}
+.mus{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;flex:none}
+.mus[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.xp{height:6px;border-radius:3px;background:var(--track);margin:12px 4px 0;overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .4s}
+h1{font-size:38px;line-height:1.05;font-weight:800;margin:22px 0 4px;letter-spacing:-.03em}
+.sub{color:var(--muted);margin:0 0 22px;text-transform:capitalize}
+.sec{margin-bottom:22px}
+.sech{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 10px;font-weight:800;color:var(--c)}
+.sech span{color:var(--muted);font-weight:500;font-size:14px}
+.row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:16px;padding:12px;margin-bottom:8px}
+.chk{width:42px;height:42px;flex:none;border-radius:50%;border:2px solid var(--line);background:transparent;font-size:20px;color:#fff}
+.chk.on{background:var(--c);border-color:var(--c)}
+.info{flex:1;min-width:0}
+.name{font-weight:700;overflow-wrap:anywhere}
+.st{font-size:13px;color:var(--muted)}
+.ring{width:46px;height:46px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800}
+.del{background:none;border:0;color:var(--muted);font-size:22px;padding:4px 6px}
+.empty{color:var(--muted);text-align:center;padding:30px 8px}
+.add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.add input,.add select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.add select{grid-column:1}.catrow{grid-column:1;display:flex;gap:8px}.catrow select{flex:1;min-width:0}.catrow .sb{height:auto;width:46px}.sech{cursor:pointer;user-select:none;align-items:center}.sech>span{display:flex;align-items:center;gap:8px}.ring.sm{width:30px;height:30px}.ring.sm em{font-size:8px}.pk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pk button{width:38px;height:38px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font-size:18px;padding:0}.pk button.on{border-color:var(--ink)}
+.btn{font:700 16px Manrope,system-ui,sans-serif;background:var(--accent);color:var(--on-accent);border:0;border-radius:12px;padding:12px 18px}
+.btn.alt{background:transparent;color:var(--muted)}
+.add .btn{grid-row:1/3;grid-column:2}
+.limit{color:var(--muted);font-size:14px;margin-top:12px;text-align:center}
+.pro{display:inline-block;background:var(--accent);color:var(--on-accent);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:800}
+.ov{position:fixed;inset:0;background:rgba(6,9,22,.65);display:none;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20}
+.ov.show{display:flex}
+.sheet{background:var(--surface);border-radius:22px;padding:22px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto}
+.sheet h2{margin:0 0 8px;font-size:24px}
+.sheet::before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-10px auto 14px}
+.sheet ul{margin:12px 0 18px;padding-left:20px;color:var(--muted)}
+.sheet .btn{width:100%;margin-top:8px}
+.pf{text-align:center}
+.pf .av{width:72px;height:72px;font-size:28px;margin:0 auto 8px}
+.ach{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.a{border:1px solid var(--line);border-radius:14px;padding:10px;font-size:14px}
+.a b{display:block}
+.a span{color:var(--muted);font-size:12px}
+.a.pick{cursor:pointer}
+.a.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.a.lock{opacity:.45;filter:grayscale(1)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:30;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.acts .btn{padding:12px 6px;border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.plan{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}.plan.cur{border-color:var(--accent)}.plan h3{margin:0}.plan ul{margin:8px 0 12px}
+.arena{position:relative;height:260px;background:var(--bg);border-radius:14px;margin:10px 0}.spark{position:absolute;width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);font-size:26px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.opts .btn{padding:14px 0;margin:0}
+#gmenu .btn{margin-bottom:0}.spark.bomb{background:#E5484D;color:#fff}
+.banner{background:var(--surface);border:1px solid #E5484D;border-radius:14px;padding:12px;margin-bottom:14px}.banner .btn{width:100%;margin-top:8px}
+.chk.multi{position:relative;border:0;background:transparent;padding:0;display:grid;place-items:center}.chk.multi svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.chk.multi span{position:relative;font-size:11px;font-weight:800;color:var(--ink)}
+.pop{animation:pop .35s}@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+.lnk{background:none;border:0;color:var(--muted);font-weight:700;text-align:left;padding:4px 2px;font-size:14px}
+.acts .wide{grid-column:1/3}.add .full{grid-column:1/3}.xr{display:flex;align-items:center;gap:10px;margin-top:6px}.xr b{min-width:20px;text-align:center}.sb{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:18px;color:var(--ink)}.wd{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chip{flex:1;min-width:38px;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:13px}.chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.pop{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <button class="me" id="meBtn" aria-label="Открыть профиль">
+      <span class="av" id="av"></span>
+      <span style="min-width:0"><b id="uname">Гость</b><small id="lvl"></small></span>
+    </button>
+    <button class="mus" id="lb" aria-label="Язык">🌐</button>
+    <button class="mus" id="tb" aria-label="Тема">🌙</button>
+    <button class="mus" id="mus" aria-pressed="false" aria-label="Фоновая музыка">♪</button>
+  </div>
+  <div class="xp"><i id="xpbar"></i></div>
+  <h1>Сегодня</h1>
+  <p class="sub" id="sub"></p>
+  <input id="srch" type="search" placeholder="Поиск привычек" aria-label="Поиск привычек" autocomplete="off" style="display:none;width:100%;margin-bottom:12px;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)">
+  <div id="list"></div>
+  <div class="add">
+    <input id="inp" maxlength="40" placeholder="Новая привычка" aria-label="Название привычки" autocomplete="off">
+    <div class="catrow"><select id="cat" aria-label="Раздел"></select><button class="sb" id="cman" type="button" aria-label="Категории">＋</button></div>
+    <button class="btn" id="addBtn" type="button">Добавить</button>
+    <div class="full" id="xq"></div>
+    <button class="lnk full" id="xt" type="button">⚙ Расписание</button>
+    <div class="full" id="xo" style="display:none"></div>
+  </div>
+  <p class="limit" id="limit"></p>
+  <div class="acts"><button class="btn alt" id="opg">🎮 Игры и магазин</button><button class="btn alt" id="opp">💎 Подписка</button><button class="btn alt wide" id="opq">🎯 Задания</button></div>
+</main>
+
+<div class="ov" id="wall" role="dialog" aria-modal="true" aria-labelledby="wt">
+  <div class="sheet">
+    <h2 id="wt">Подписка</h2>
+    <p class="st">Подписка действует 30 дней. Сейчас оплата работает в демо-режиме.</p>
+    <div id="plans"></div>
+    <button class="btn alt" id="sup2">💬 Поддержка</button>
+    <button class="btn alt" id="wclose">Не сейчас</button>
+  </div>
+</div>
+
+<div class="ov" id="prof" role="dialog" aria-modal="true" aria-label="Профиль">
+  <div class="sheet">
+    <div class="pf"><div class="av" id="av2"></div><h2 id="pname"></h2><div id="plvl" class="st"></div></div>
+    <div class="st" id="achh" style="margin-top:14px">Нажмите на открытое достижение, чтобы сделать его титулом</div>
+    <div class="ach" id="ach" style="margin-top:8px"></div>
+    <div class="st" id="frh" style="margin-top:18px">Рамка аватара</div>
+    <div class="ach" id="frames" style="margin-top:8px"></div>
+    <button class="btn alt" id="sup">💬 Поддержка</button>
+    <button class="btn alt" id="dgift">Имитировать подарок +250 🪙</button>
+    <button class="btn alt" id="dban">Имитировать блокировку</button>
+    <button class="btn alt" id="pclose">Закрыть</button>
+  </div>
+</div>
+<div class="ov" id="gm" role="dialog" aria-modal="true" aria-label="Мини-игры">
+  <div class="sheet">
+    <h2>Игры и магазин</h2>
+    <p class="st" id="gcoins"></p>
+    <div id="gmenu"><button class="btn" id="g1"></button><button class="btn" id="g2"></button><button class="btn" id="g3"></button><button class="btn" id="gshop"></button><button class="btn" id="gdec">🎨 Украшения: темы, рамки, титулы</button></div>
+    <div id="garea" style="display:none"></div>
+    <button class="btn alt" id="gclose">Закрыть</button>
+  </div>
+</div>
+<div class="ov" id="shop" role="dialog" aria-modal="true" aria-label="Украшения"><div class="sheet"><h2>Украшения</h2><p class="st" id="scoins"></p><div id="items"></div><button class="btn alt" id="sclose">Закрыть</button></div></div>
+<div class="ov" id="delov" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="sheet">
+    <h2 id="dt">Удалить привычку?</h2>
+    <p id="dname"></p>
+    <button class="btn" id="dyes">Удалить</button>
+    <button class="btn alt" id="dno">Отмена</button>
+  </div>
+</div>
+<div class="ov" id="lo" role="dialog" aria-modal="true" aria-label="Язык"><div class="sheet"><h2>Язык</h2><div id="ll"></div><button class="btn alt" id="lclose">Закрыть</button></div></div>
+<div class="ov" id="tk" role="dialog" aria-modal="true" aria-label="Задания"><div class="sheet"><h2>Задания</h2><p class="st" id="tcoins"></p><div id="tq"></div>
+
+<p class="st" style="margin-top:14px">Партнёрские задания скоро</p><button class="btn alt" id="tclose">Закрыть</button></div></div>
+<div class="ov" id="cf" role="dialog" aria-modal="true" aria-labelledby="cft"><div class="sheet"><h2 id="cft">Вы уверены?</h2><p id="cfm"></p><button class="btn" id="cfy">Купить</button><button class="btn alt" id="cfn">Отмена</button></div></div>
+<div class="ov" id="cm" role="dialog" aria-modal="true" aria-label="Категории"><div class="sheet"><h2>Категории</h2><div id="cml"></div>
+<input id="cmn" maxlength="20" placeholder="Название категории" aria-label="Название категории" autocomplete="off" style="width:100%;margin-top:12px;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)">
+<div class="pk" id="cme"></div><div class="pk" id="cmc"></div><button class="btn" id="cma">Добавить</button><button class="btn alt" id="cmx">Закрыть</button></div></div>
+<div class="ov" id="ed" role="dialog" aria-modal="true" aria-labelledby="edt"><div class="sheet"><h2 id="edt">Изменить привычку</h2><input id="edn" maxlength="40" aria-label="Название привычки" autocomplete="off" style="width:100%;margin-top:8px;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"><select id="edc" aria-label="Раздел" style="width:100%;margin-top:8px;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></select><div id="edqw"><label class="st" style="display:block;margin-top:8px">Раз в день</label><input id="edq" type="number" min="1" max="50" style="width:100%;margin-top:4px;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></div><div id="edtw" style="display:none"><label class="st" style="display:block;margin-top:8px">Лечь до</label><input id="edt2" type="time" style="width:100%;margin-top:4px;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></div><button class="btn" id="eds">Сохранить</button><button class="btn alt" id="edx">Отмена</button></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+var LANGS={ru:'Русский',kk:'Қазақша',en:'English',es:'Español',pt:'Português',hi:'हिन्दी',id:'Bahasa Indonesia',tr:'Türkçe'};
+var FLAGS={ru:'🇷🇺',kk:'🇰🇿',en:'🇬🇧',es:'🇪🇸',pt:'🇧🇷',hi:'🇮🇳',id:'🇮🇩',tr:'🇹🇷'};
+var tg0=null;try{tg0=window.Telegram&&window.Telegram.WebApp;}catch(e){}
+function pickLang(){var s=null;try{s=localStorage.getItem('ritm:lang');}catch(e){}
+ if(s&&LANGS[s])return s;var c=((tg0&&tg0.initDataUnsafe&&tg0.initDataUnsafe.user&&tg0.initDataUnsafe.user.language_code)||navigator.language||'en').slice(0,2).toLowerCase();
+ return LANGS[c]?c:'en';}
+var LANG=pickLang(),LOC={ru:'ru-RU',kk:'kk-KZ',en:'en-US',es:'es-ES',pt:'pt-BR',hi:'hi-IN',id:'id-ID',tr:'tr-TR'}[LANG];
+var D={};function a(r,e,k){D[r]=[e,k];}
+function tr(s){var d=D[s];if(!d||LANG==='ru')return s;if(LANG==='kk')return d[1];return (X[LANG]&&X[LANG][d[0]])||d[0];}
+function dw(n){if(LANG==='es')return n===1?'día':'días';if(LANG==='pt')return n===1?'dia':'dias';if(LANG==='hi')return 'दिन';if(LANG==='id')return 'hari';if(LANG==='tr')return 'gün';if(LANG==='en')return n===1?'day':'days';if(LANG==='kk')return 'күн';return n%10===1&&n!==11?'день':(n%10>1&&n%10<5&&(n<10||n>20)?'дня':'дней');}
+a('Бесплатно','Free','Тегін');a('Старт','Start','Бастау');a('Плюс','Plus','Плюс');a('Макс','Max','Макс');
+a('Подписка «','Subscription «','Жазылым «');a('» закончилась','» has expired','» аяқталды');
+a('Здоровье','Health','Денсаулық');a('Спорт','Sport','Спорт');a('Учёба','Study','Оқу');a('Работа','Work','Жұмыс');a('Дом','Home','Үй');
+a('Новичок','Beginner','Жаңадан бастаушы');a('Ученик','Learner','Оқушы');a('Практик','Practitioner','Тәжірибелі');a('Мастер','Master','Шебер');a('Легенда','Legend','Аңыз');
+a('Первый шаг','First step','Алғашқы қадам');a('Первая отметка','First check-in','Алғашқы белгі');a('Огонёк','Spark','Ұшқын');
+a('3 дня подряд','3 days in a row','Қатарынан 3 күн');a('Неделя силы','Week of power','Қуат аптасы');a('7 дней подряд','7 days in a row','Қатарынан 7 күн');
+a('Привычка','Habit','Әдет');a('21 день подряд','21 days in a row','Қатарынан 21 күн');a('Сотня','Hundred','Жүздік');a('100 отметок','100 check-ins','100 белгі');
+a('Идеальный день','Perfect day','Мінсіз күн');a('Все привычки за день (от 3)','All habits in one day (3+)','Бір күнде барлық әдеттер (3-тен)');
+a('Серебро: месяц','Silver: month','Күміс: ай');a('30 дней подряд · Плюс','30 days in a row · Plus','Қатарынан 30 күн · Плюс');
+a('Серебро: 300','Silver: 300','Күміс: 300');a('300 отметок · Плюс','300 check-ins · Plus','300 белгі · Плюс');
+a('Серебро: семёрка','Silver: seven','Күміс: жетілік');a('7 привычек сразу · Плюс','7 habits at once · Plus','Бір мезгілде 7 әдет · Плюс');
+a('Золото: 100 дней','Gold: 100 days','Алтын: 100 күн');a('100 дней подряд · Макс','100 days in a row · Max','Қатарынан 100 күн · Макс');
+a('Золото: 1000','Gold: 1000','Алтын: 1000');a('1000 отметок · Макс','1000 check-ins · Max','1000 белгі · Макс');
+a('Золото: десятка','Gold: ten','Алтын: ондық');a('Идеальный день при 10 привычках · Макс','Perfect day with 10 habits · Max','10 әдетпен мінсіз күн · Макс');
+a('🏆 Достижение: ','🏆 Achievement: ','🏆 Жетістік: ');a('⭐ Новый уровень: ','⭐ New level: ','⭐ Жаңа деңгей: ');
+a('Гость','Guest','Қонақ');a('Выполнено за неделю: ','Done this week: ','Апта бойы орындалды: ');
+a('На паузе привычек: ','Habits on pause: ','Кідіртілген әдеттер: ');
+a('. Продлите подписку, докупите слот или удалите лишние.','. Renew your subscription, buy a slot or delete the extras.','. Жазылымды ұзартыңыз, слот сатып алыңыз немесе артығын жойыңыз.');
+a('Открыть подписку','Open subscription','Жазылымды ашу');
+a('Пока пусто. Добавьте первую привычку, например «Стакан воды утром».','Nothing here yet. Add your first habit, for example «A glass of water in the morning».','Әзірге бос. Алғашқы әдетті қосыңыз, мысалы «Таңертең бір стақан су».');
+a(' из ',' of ',' / ');a('Отметить «','Mark «','Белгілеу «');a('» на сегодня','» for today','» бүгінге');
+a('Серия: ','Streak: ','Серия: ');a('Начните сегодня','Start today','Бүгіннен бастаңыз');a('Удалить «','Delete «','Жою «');
+a('На паузе: освободите слот или продлите подписку','On pause: free a slot or renew your subscription','Кідіртілген: слотты босатыңыз немесе жазылымды ұзартыңыз');
+a(' · выполнено ',' · done ',' · орындалды ');a(' до ',' until ',' мерзімі ');a(' привычек',' habits',' әдет');
+a('Ур. ','Lv. ','Дең. ');a('Уровень ','Level ','Деңгей ');a(' · до следующего ',' · to next ',' · келесіге дейін ');a(' · максимум',' · max',' · максимум');
+a('» и вся её история будут удалены.','» and all its history will be deleted.','» және оның бүкіл тарихы жойылады.');
+a('Тариф «','Plan «','Тариф «');a('» до ','» until ','» мерзімі ');a(' (демо)',' (demo)',' (демо)');
+a('Тема «Закат»','Theme «Sunset»','Тақырып «Күннің батуы»');a('Тема «Лес»','Theme «Forest»','Тақырып «Орман»');a('Тема «Неон»','Theme «Neon»','Тақырып «Неон»');
+a('Рамка «Огонь»','Frame «Fire»','Жиек «От»');a('Рамка «Лёд»','Frame «Ice»','Жиек «Мұз»');
+a('Титул «Ранняя пташка»','Title «Early bird»','Атақ «Ерте тұрушы»');a('Ранняя пташка','Early bird','Ерте тұрушы');
+a('Титул «Железная воля»','Title «Iron will»','Атақ «Темір ерік»');a('Железная воля','Iron will','Темір ерік');
+a('Титул «Без выходных»','Title «No days off»','Атақ «Демалыссыз»');a('Без выходных','No days off','Демалыссыз');
+a('Снять','Remove','Шешу');a('Надеть','Equip','Тағу');a('Купить · ','Buy · ','Сатып алу · ');
+a('Не хватает монет: нужно ','Not enough coins: need ','Монета жеткіліксіз: керек ');
+a('До 10 привычек','Up to 10 habits','10 әдетке дейін');a('+10% монет в играх','+10% coins in games','Ойындарда +10% монета');a('Значок «Старт»','Badge «Start»','«Бастау» белгісі');
+a('До 15 привычек','Up to 15 habits','15 әдетке дейін');a('+25% монет в играх','+25% coins in games','Ойындарда +25% монета');a('Серебряные достижения','Silver achievements','Күміс жетістіктер');a('Значок «Плюс»','Badge «Plus»','«Плюс» белгісі');
+a('До 30 привычек','Up to 30 habits','30 әдетке дейін');a('+50% монет в играх','+50% coins in games','Ойындарда +50% монета');
+a('Золотые и серебряные достижения','Gold and silver achievements','Алтын және күміс жетістіктер');
+a('Золотая рамка аватара и титул «Легенда»','Gold avatar frame and «Legend» title','Аватардың алтын жиегі және «Аңыз» атағы');
+a(' · до ',' · until ',' · мерзімі ');a('Продлить на 30 дней','Extend by 30 days','30 күнге ұзарту');a('Выбрать','Choose','Таңдау');
+a(' (попыток сегодня: ',' (attempts today: ',' (бүгінгі талпыныс: ');a(' · бонус подписки +',' · subscription bonus +',' · жазылым бонусы +');
+a('⚡ Лови искры','⚡ Catch the sparks','⚡ Ұшқындарды ұста');a('➕ Быстрый счёт','➕ Quick math','➕ Жылдам есеп');
+a('Все дополнительные слоты куплены','All extra slots bought','Барлық қосымша слот сатып алынды');
+a('+1 слот привычки · ','+1 habit slot · ','+1 әдет слоты · ');a(' 🪙 (куплено ',' 🪙 (bought ',' 🪙 (сатып алынған ');a(' из 5)',' of 5)',' / 5)');
+a('🐦 Птичка','🐦 Flappy bird','🐦 Құс');a('Игра окончена: +','Game over: +','Ойын аяқталды: +');
+a('На сегодня попытки закончились','Out of attempts for today','Бүгінге талпыныс аяқталды');
+a('Очки: ','Score: ','Ұпай: ');a(' · осталось ',' · left ',' · қалды ');a(' с · бомба забирает 5 очков',' s · a bomb takes 5 points',' с · бомба 5 ұпайды алады');
+a('Бомба','Bomb','Бомба');a('Искра','Spark','Ұшқын');a(' · уровень ',' · level ',' · деңгей ');
+a(' с · ошибка или пауза: −1',' s · mistake or timeout: −1',' с · қате немесе кідіріс: −1');a('Неверно: −1','Wrong: −1','Қате: −1');a('Время на ответ вышло: −1','Time is up: −1','Жауап уақыты бітті: −1');
+a('Нажимайте на экран, чтобы взлететь и пролетать между труб','Tap the screen to fly up and pass between the pipes','Көтерілу үшін экранды басыңыз, құбырлардың арасынан өтіңіз');
+a('Больше слотов купить нельзя','No more slots available','Көбірек слот сатып алу мүмкін емес');a('Слот куплен: лимит привычек ','Slot bought: habit limit ','Слот сатып алынды: әдет лимиті ');
+a('Музыка не поддерживается','Music is not supported','Музыка қолдау көрсетілмейді');a('Не удалось включить музыку','Could not start the music','Музыканы қосу мүмкін болмады');
+a('Тестовый бонус: +100 🪙','Test bonus: +100 🪙','Сынақ бонусы: +100 🪙');
+a('Сегодня','Today','Бүгін');a('Добавить','Add','Қосу');a('🎮 Игры и магазин','🎮 Games & shop','🎮 Ойындар мен дүкен');a('💎 Подписка','💎 Subscription','💎 Жазылым');
+a('Подписка','Subscription','Жазылым');a('Подписка действует 30 дней. Сейчас оплата работает в демо-режиме.','Subscription lasts 30 days. Payment currently runs in demo mode.','Жазылым 30 күн жарамды. Қазір төлем демо режимінде жұмыс істейді.');
+a('Не сейчас','Not now','Қазір емес');a('Закрыть','Close','Жабу');a('Игры и магазин','Games & shop','Ойындар мен дүкен');
+a('🎨 Украшения: темы, рамки, титулы','🎨 Cosmetics: themes, frames, titles','🎨 Әшекейлер: тақырыптар, жиектер, атақтар');a('Украшения','Cosmetics','Әшекейлер');
+a('Удалить привычку?','Delete habit?','Әдетті жою керек пе?');a('Удалить','Delete','Жою');a('Отмена','Cancel','Болдырмау');
+a('Открыть профиль','Open profile','Профильді ашу');a('Фоновая музыка','Background music','Фондық музыка');a('Новая привычка','New habit','Жаңа әдет');
+a('Название привычки','Habit name','Әдет атауы');a('Раздел','Category','Бөлім');a('Профиль','Profile','Профиль');a('Мини-игры','Mini-games','Шағын ойындар');a('Язык','Language','Тіл');
+a('Ритм — трекер привычек','Rhythm — habit tracker','Ырғақ — әдеттер трекері');
+var X={es:{'Free':'Gratis','Start':'Inicio','Plus':'Plus','Max':'Máx','Subscription «':'Suscripción «','» has expired':'» ha caducado','Health':'Salud','Sport':'Deporte','Study':'Estudio','Work':'Trabajo','Home':'Casa','Beginner':'Principiante','Learner':'Aprendiz','Practitioner':'Practicante','Master':'Maestro','Legend':'Leyenda','First step':'Primer paso','First check-in':'Primer registro','Spark':'Chispa','3 days in a row':'3 días seguidos','Week of power':'Semana de poder','7 days in a row':'7 días seguidos','Habit':'Hábito','21 days in a row':'21 días seguidos','Hundred':'Cien','100 check-ins':'100 registros','Perfect day':'Día perfecto','All habits in one day (3+)':'Todos los hábitos en un día (3+)','Silver: month':'Plata: mes','30 days in a row · Plus':'30 días seguidos · Plus','Silver: 300':'Plata: 300','300 check-ins · Plus':'300 registros · Plus','Silver: seven':'Plata: siete','7 habits at once · Plus':'7 hábitos a la vez · Plus','Gold: 100 days':'Oro: 100 días','100 days in a row · Max':'100 días seguidos · Máx','Gold: 1000':'Oro: 1000','1000 check-ins · Max':'1000 registros · Máx','Gold: ten':'Oro: diez','Perfect day with 10 habits · Max':'Día perfecto con 10 hábitos · Máx','🏆 Achievement: ':'🏆 Logro: ','⭐ New level: ':'⭐ Nuevo nivel: ','Guest':'Invitado','Done this week: ':'Hecho esta semana: ','Habits on pause: ':'Hábitos en pausa: ','. Renew your subscription, buy a slot or delete the extras.':'. Renueva tu suscripción, compra un espacio o elimina los sobrantes.','Open subscription':'Abrir suscripción','Nothing here yet. Add your first habit, for example «A glass of water in the morning».':'Aún no hay nada. Añade tu primer hábito, por ejemplo «Un vaso de agua por la mañana».',' of ':' de ','Mark «':'Marcar «','» for today':'» para hoy','Streak: ':'Racha: ','Start today':'Empieza hoy','Delete «':'Eliminar «','On pause: free a slot or renew your subscription':'En pausa: libera un espacio o renueva la suscripción',' · done ':' · hechos ',' until ':' hasta ',' habits':' hábitos','Lv. ':'Nv. ','Level ':'Nivel ',' · to next ':' · para el siguiente ',' · max':' · máx','» and all its history will be deleted.':'» y todo su historial se eliminarán.','Plan «':'Plan «','» until ':'» hasta ',' (demo)':' (demo)','Theme «Sunset»':'Tema «Atardecer»','Theme «Forest»':'Tema «Bosque»','Theme «Neon»':'Tema «Neón»','Frame «Fire»':'Marco «Fuego»','Frame «Ice»':'Marco «Hielo»','Title «Early bird»':'Título «Madrugador»','Early bird':'Madrugador','Title «Iron will»':'Título «Voluntad de hierro»','Iron will':'Voluntad de hierro','Title «No days off»':'Título «Sin descanso»','No days off':'Sin descanso','Remove':'Quitar','Equip':'Equipar','Buy · ':'Comprar · ','Not enough coins: need ':'Monedas insuficientes: faltan ','Up to 10 habits':'Hasta 10 hábitos','+10% coins in games':'+10 % de monedas en juegos','Badge «Start»':'Insignia «Inicio»','Up to 15 habits':'Hasta 15 hábitos','+25% coins in games':'+25 % de monedas en juegos','Silver achievements':'Logros de plata','Badge «Plus»':'Insignia «Plus»','Up to 30 habits':'Hasta 30 hábitos','+50% coins in games':'+50 % de monedas en juegos','Gold and silver achievements':'Logros de oro y plata','Gold avatar frame and «Legend» title':'Marco dorado de avatar y título «Leyenda»',' · until ':' · hasta ','Extend by 30 days':'Ampliar 30 días','Choose':'Elegir',' (attempts today: ':' (intentos hoy: ',' · subscription bonus +':' · bonus de suscripción +','⚡ Catch the sparks':'⚡ Atrapa las chispas','➕ Quick math':'➕ Cálculo rápido','All extra slots bought':'Todos los espacios extra comprados','+1 habit slot · ':'+1 espacio de hábito · ',' 🪙 (bought ':' 🪙 (comprados ',' of 5)':' de 5)','🐦 Flappy bird':'🐦 Pajarito','Game over: +':'Fin del juego: +','Out of attempts for today':'Sin intentos por hoy','Score: ':'Puntos: ',' · left ':' · quedan ',' s · a bomb takes 5 points':' s · una bomba quita 5 puntos','Bomb':'Bomba',' · level ':' · nivel ',' s · mistake or timeout: −1':' s · error o tiempo agotado: −1','Wrong: −1':'Incorrecto: −1','Time is up: −1':'Se acabó el tiempo: −1','Tap the screen to fly up and pass between the pipes':'Toca la pantalla para volar y pasar entre los tubos','No more slots available':'No hay más espacios disponibles','Slot bought: habit limit ':'Espacio comprado: límite de hábitos ','Music is not supported':'La música no es compatible','Could not start the music':'No se pudo iniciar la música','Test bonus: +100 🪙':'Bono de prueba: +100 🪙','Today':'Hoy','Add':'Añadir','🎮 Games & shop':'🎮 Juegos y tienda','💎 Subscription':'💎 Suscripción','Subscription':'Suscripción','Subscription lasts 30 days. Payment currently runs in demo mode.':'La suscripción dura 30 días. El pago funciona por ahora en modo demo.','Not now':'Ahora no','Close':'Cerrar','Games & shop':'Juegos y tienda','🎨 Cosmetics: themes, frames, titles':'🎨 Estilo: temas, marcos, títulos','Cosmetics':'Estilo','Delete habit?':'¿Eliminar hábito?','Delete':'Eliminar','Cancel':'Cancelar','Open profile':'Abrir perfil','Background music':'Música de fondo','New habit':'Nuevo hábito','Habit name':'Nombre del hábito','Category':'Categoría','Profile':'Perfil','Mini-games':'Minijuegos','Language':'Idioma','Rhythm — habit tracker':'Ritmo — seguimiento de hábitos'},
+pt:{'Free':'Grátis','Start':'Início','Plus':'Plus','Max':'Máx','Subscription «':'Assinatura «','» has expired':'» expirou','Health':'Saúde','Sport':'Esporte','Study':'Estudo','Work':'Trabalho','Home':'Casa','Beginner':'Iniciante','Learner':'Aprendiz','Practitioner':'Praticante','Master':'Mestre','Legend':'Lenda','First step':'Primeiro passo','First check-in':'Primeiro registro','Spark':'Faísca','3 days in a row':'3 dias seguidos','Week of power':'Semana de poder','7 days in a row':'7 dias seguidos','Habit':'Hábito','21 days in a row':'21 dias seguidos','Hundred':'Cem','100 check-ins':'100 registros','Perfect day':'Dia perfeito','All habits in one day (3+)':'Todos os hábitos em um dia (3+)','Silver: month':'Prata: mês','30 days in a row · Plus':'30 dias seguidos · Plus','Silver: 300':'Prata: 300','300 check-ins · Plus':'300 registros · Plus','Silver: seven':'Prata: sete','7 habits at once · Plus':'7 hábitos ao mesmo tempo · Plus','Gold: 100 days':'Ouro: 100 dias','100 days in a row · Max':'100 dias seguidos · Máx','Gold: 1000':'Ouro: 1000','1000 check-ins · Max':'1000 registros · Máx','Gold: ten':'Ouro: dez','Perfect day with 10 habits · Max':'Dia perfeito com 10 hábitos · Máx','🏆 Achievement: ':'🏆 Conquista: ','⭐ New level: ':'⭐ Novo nível: ','Guest':'Convidado','Done this week: ':'Feito na semana: ','Habits on pause: ':'Hábitos em pausa: ','. Renew your subscription, buy a slot or delete the extras.':'. Renove a assinatura, compre um espaço ou exclua os extras.','Open subscription':'Abrir assinatura','Nothing here yet. Add your first habit, for example «A glass of water in the morning».':'Ainda não há nada. Adicione seu primeiro hábito, por exemplo «Um copo de água de manhã».',' of ':' de ','Mark «':'Marcar «','» for today':'» para hoje','Streak: ':'Sequência: ','Start today':'Comece hoje','Delete «':'Excluir «','On pause: free a slot or renew your subscription':'Em pausa: libere um espaço ou renove a assinatura',' · done ':' · feitos ',' until ':' até ',' habits':' hábitos','Lv. ':'Nív. ','Level ':'Nível ',' · to next ':' · para o próximo ',' · max':' · máx','» and all its history will be deleted.':'» e todo o seu histórico serão excluídos.','Plan «':'Plano «','» until ':'» até ',' (demo)':' (demo)','Theme «Sunset»':'Tema «Pôr do sol»','Theme «Forest»':'Tema «Floresta»','Theme «Neon»':'Tema «Neon»','Frame «Fire»':'Moldura «Fogo»','Frame «Ice»':'Moldura «Gelo»','Title «Early bird»':'Título «Madrugador»','Early bird':'Madrugador','Title «Iron will»':'Título «Vontade de ferro»','Iron will':'Vontade de ferro','Title «No days off»':'Título «Sem folga»','No days off':'Sem folga','Remove':'Remover','Equip':'Equipar','Buy · ':'Comprar · ','Not enough coins: need ':'Moedas insuficientes: faltam ','Up to 10 habits':'Até 10 hábitos','+10% coins in games':'+10% de moedas nos jogos','Badge «Start»':'Selo «Início»','Up to 15 habits':'Até 15 hábitos','+25% coins in games':'+25% de moedas nos jogos','Silver achievements':'Conquistas de prata','Badge «Plus»':'Selo «Plus»','Up to 30 habits':'Até 30 hábitos','+50% coins in games':'+50% de moedas nos jogos','Gold and silver achievements':'Conquistas de ouro e prata','Gold avatar frame and «Legend» title':'Moldura dourada do avatar e título «Lenda»',' · until ':' · até ','Extend by 30 days':'Prorrogar por 30 dias','Choose':'Escolher',' (attempts today: ':' (tentativas hoje: ',' · subscription bonus +':' · bônus da assinatura +','⚡ Catch the sparks':'⚡ Pegue as faíscas','➕ Quick math':'➕ Cálculo rápido','All extra slots bought':'Todos os espaços extras comprados','+1 habit slot · ':'+1 espaço de hábito · ',' 🪙 (bought ':' 🪙 (comprados ',' of 5)':' de 5)','🐦 Flappy bird':'🐦 Passarinho','Game over: +':'Fim de jogo: +','Out of attempts for today':'Sem tentativas por hoje','Score: ':'Pontos: ',' · left ':' · restam ',' s · a bomb takes 5 points':' s · a bomba tira 5 pontos','Bomb':'Bomba',' · level ':' · nível ',' s · mistake or timeout: −1':' s · erro ou tempo esgotado: −1','Wrong: −1':'Errado: −1','Time is up: −1':'Tempo esgotado: −1','Tap the screen to fly up and pass between the pipes':'Toque na tela para voar e passar entre os canos','No more slots available':'Não há mais espaços disponíveis','Slot bought: habit limit ':'Espaço comprado: limite de hábitos ','Music is not supported':'Música não suportada','Could not start the music':'Não foi possível iniciar a música','Test bonus: +100 🪙':'Bônus de teste: +100 🪙','Today':'Hoje','Add':'Adicionar','🎮 Games & shop':'🎮 Jogos e loja','💎 Subscription':'💎 Assinatura','Subscription':'Assinatura','Subscription lasts 30 days. Payment currently runs in demo mode.':'A assinatura dura 30 dias. O pagamento funciona por enquanto em modo demo.','Not now':'Agora não','Close':'Fechar','Games & shop':'Jogos e loja','🎨 Cosmetics: themes, frames, titles':'🎨 Visual: temas, molduras, títulos','Cosmetics':'Visual','Delete habit?':'Excluir hábito?','Delete':'Excluir','Cancel':'Cancelar','Open profile':'Abrir perfil','Background music':'Música de fundo','New habit':'Novo hábito','Habit name':'Nome do hábito','Category':'Categoria','Profile':'Perfil','Mini-games':'Minijogos','Language':'Idioma','Rhythm — habit tracker':'Ritmo — rastreador de hábitos'},
+hi:{'Free':'मुफ़्त','Start':'स्टार्ट','Plus':'प्लस','Max':'मैक्स','Subscription «':'सब्सक्रिप्शन «','» has expired':'» समाप्त हो गया','Health':'सेहत','Sport':'खेल','Study':'पढ़ाई','Work':'काम','Home':'घर','Beginner':'शुरुआती','Learner':'सीखने वाला','Practitioner':'अभ्यासी','Master':'मास्टर','Legend':'लेजेंड','First step':'पहला कदम','First check-in':'पहला चेक-इन','Spark':'चिंगारी','3 days in a row':'लगातार 3 दिन','Week of power':'ताकत का हफ़्ता','7 days in a row':'लगातार 7 दिन','Habit':'आदत','21 days in a row':'लगातार 21 दिन','Hundred':'सैकड़ा','100 check-ins':'100 चेक-इन','Perfect day':'परफ़ेक्ट दिन','All habits in one day (3+)':'एक दिन में सभी आदतें (3+)','Silver: month':'चांदी: महीना','30 days in a row · Plus':'लगातार 30 दिन · प्लस','Silver: 300':'चांदी: 300','300 check-ins · Plus':'300 चेक-इन · प्लस','Silver: seven':'चांदी: सात','7 habits at once · Plus':'एक साथ 7 आदतें · प्लस','Gold: 100 days':'सोना: 100 दिन','100 days in a row · Max':'लगातार 100 दिन · मैक्स','Gold: 1000':'सोना: 1000','1000 check-ins · Max':'1000 चेक-इन · मैक्स','Gold: ten':'सोना: दस','Perfect day with 10 habits · Max':'10 आदतों के साथ परफ़ेक्ट दिन · मैक्स','🏆 Achievement: ':'🏆 उपलब्धि: ','⭐ New level: ':'⭐ नया लेवल: ','Guest':'अतिथि','Done this week: ':'इस हफ़्ते पूरा: ','Habits on pause: ':'रुकी हुई आदतें: ','. Renew your subscription, buy a slot or delete the extras.':'। सब्सक्रिप्शन बढ़ाएँ, स्लॉट खरीदें या अतिरिक्त आदतें हटाएँ।','Open subscription':'सब्सक्रिप्शन खोलें','Nothing here yet. Add your first habit, for example «A glass of water in the morning».':'अभी कुछ नहीं है। अपनी पहली आदत जोड़ें, जैसे «सुबह एक गिलास पानी»।',' of ':' / ','Mark «':'चिह्नित करें «','» for today':'» आज के लिए','Streak: ':'लगातार: ','Start today':'आज शुरू करें','Delete «':'हटाएँ «','On pause: free a slot or renew your subscription':'रुका हुआ: स्लॉट खाली करें या सब्सक्रिप्शन बढ़ाएँ',' · done ':' · पूरा ',' until ':' तक ',' habits':' आदतें','Lv. ':'लेवल ','Level ':'लेवल ',' · to next ':' · अगले तक ',' · max':' · अधिकतम','» and all its history will be deleted.':'» और उसका पूरा इतिहास हटा दिया जाएगा।','Plan «':'प्लान «','» until ':'» तक ',' (demo)':' (डेमो)','Theme «Sunset»':'थीम «सूर्यास्त»','Theme «Forest»':'थीम «जंगल»','Theme «Neon»':'थीम «नियॉन»','Frame «Fire»':'फ्रेम «आग»','Frame «Ice»':'फ्रेम «बर्फ़»','Title «Early bird»':'उपाधि «सुबह का पंछी»','Early bird':'सुबह का पंछी','Title «Iron will»':'उपाधि «फ़ौलादी इरादा»','Iron will':'फ़ौलादी इरादा','Title «No days off»':'उपाधि «कभी छुट्टी नहीं»','No days off':'कभी छुट्टी नहीं','Remove':'हटाएँ','Equip':'लगाएँ','Buy · ':'खरीदें · ','Not enough coins: need ':'सिक्के कम हैं: चाहिए ','Up to 10 habits':'10 आदतों तक','+10% coins in games':'गेम में +10% सिक्के','Badge «Start»':'बैज «स्टार्ट»','Up to 15 habits':'15 आदतों तक','+25% coins in games':'गेम में +25% सिक्के','Silver achievements':'चांदी की उपलब्धियाँ','Badge «Plus»':'बैज «प्लस»','Up to 30 habits':'30 आदतों तक','+50% coins in games':'गेम में +50% सिक्के','Gold and silver achievements':'सोने और चांदी की उपलब्धियाँ','Gold avatar frame and «Legend» title':'सुनहरा अवतार फ्रेम और «लेजेंड» उपाधि',' · until ':' · तक ','Extend by 30 days':'30 दिन बढ़ाएँ','Choose':'चुनें',' (attempts today: ':' (आज के प्रयास: ',' · subscription bonus +':' · सब्सक्रिप्शन बोनस +','⚡ Catch the sparks':'⚡ चिंगारियाँ पकड़ो','➕ Quick math':'➕ तेज़ गणित','All extra slots bought':'सभी अतिरिक्त स्लॉट खरीदे जा चुके हैं','+1 habit slot · ':'+1 आदत स्लॉट · ',' 🪙 (bought ':' 🪙 (खरीदे ',' of 5)':' / 5)','🐦 Flappy bird':'🐦 चिड़िया','Game over: +':'गेम खत्म: +','Out of attempts for today':'आज के प्रयास खत्म','Score: ':'स्कोर: ',' · left ':' · बचे ',' s · a bomb takes 5 points':' सेकंड · बम 5 अंक घटाता है','Bomb':'बम',' · level ':' · लेवल ',' s · mistake or timeout: −1':' सेकंड · गलती या समय खत्म: −1','Wrong: −1':'गलत: −1','Time is up: −1':'समय खत्म: −1','Tap the screen to fly up and pass between the pipes':'उड़ने के लिए स्क्रीन दबाएँ और पाइपों के बीच से निकलें','No more slots available':'और स्लॉट उपलब्ध नहीं हैं','Slot bought: habit limit ':'स्लॉट खरीदा: आदतों की सीमा ','Music is not supported':'म्यूज़िक समर्थित नहीं है','Could not start the music':'म्यूज़िक शुरू नहीं हो सका','Test bonus: +100 🪙':'टेस्ट बोनस: +100 🪙','Today':'आज','Add':'जोड़ें','🎮 Games & shop':'🎮 गेम और दुकान','💎 Subscription':'💎 सब्सक्रिप्शन','Subscription':'सब्सक्रिप्शन','Subscription lasts 30 days. Payment currently runs in demo mode.':'सब्सक्रिप्शन 30 दिन चलता है। अभी भुगतान डेमो मोड में है।','Not now':'अभी नहीं','Close':'बंद करें','Games & shop':'गेम और दुकान','🎨 Cosmetics: themes, frames, titles':'🎨 सजावट: थीम, फ्रेम, उपाधियाँ','Cosmetics':'सजावट','Delete habit?':'आदत हटाएँ?','Delete':'हटाएँ','Cancel':'रद्द करें','Open profile':'प्रोफ़ाइल खोलें','Background music':'बैकग्राउंड म्यूज़िक','New habit':'नई आदत','Habit name':'आदत का नाम','Category':'श्रेणी','Profile':'प्रोफ़ाइल','Mini-games':'मिनी-गेम','Language':'भाषा','Rhythm — habit tracker':'रिदम — आदत ट्रैकर'}};
+X.id={'Free':'Gratis','Start':'Mulai','Plus':'Plus','Max':'Maks','Subscription «':'Langganan «','» has expired':'» telah berakhir','Health':'Kesehatan','Sport':'Olahraga','Study':'Belajar','Work':'Kerja','Home':'Rumah','Beginner':'Pemula','Learner':'Pelajar','Practitioner':'Praktisi','Master':'Master','Legend':'Legenda','First step':'Langkah pertama','First check-in':'Check-in pertama','Spark':'Percikan','3 days in a row':'3 hari berturut-turut','Week of power':'Pekan penuh tenaga','7 days in a row':'7 hari berturut-turut','Habit':'Kebiasaan','21 days in a row':'21 hari berturut-turut','Hundred':'Seratus','100 check-ins':'100 check-in','Perfect day':'Hari sempurna','All habits in one day (3+)':'Semua kebiasaan dalam sehari (3+)','Silver: month':'Perak: sebulan','30 days in a row · Plus':'30 hari berturut-turut · Plus','Silver: 300':'Perak: 300','300 check-ins · Plus':'300 check-in · Plus','Silver: seven':'Perak: tujuh','7 habits at once · Plus':'7 kebiasaan sekaligus · Plus','Gold: 100 days':'Emas: 100 hari','100 days in a row · Max':'100 hari berturut-turut · Maks','Gold: 1000':'Emas: 1000','1000 check-ins · Max':'1000 check-in · Maks','Gold: ten':'Emas: sepuluh','Perfect day with 10 habits · Max':'Hari sempurna dengan 10 kebiasaan · Maks','🏆 Achievement: ':'🏆 Pencapaian: ','⭐ New level: ':'⭐ Level baru: ','Guest':'Tamu','Done this week: ':'Selesai pekan ini: ','Habits on pause: ':'Kebiasaan dijeda: ','. Renew your subscription, buy a slot or delete the extras.':'. Perpanjang langganan, beli slot, atau hapus yang berlebih.','Open subscription':'Buka langganan','Nothing here yet. Add your first habit, for example «A glass of water in the morning».':'Belum ada apa-apa. Tambahkan kebiasaan pertama, misalnya «Segelas air di pagi hari».',' of ':' dari ','Mark «':'Tandai «','» for today':'» untuk hari ini','Streak: ':'Beruntun: ','Start today':'Mulai hari ini','Delete «':'Hapus «','On pause: free a slot or renew your subscription':'Dijeda: kosongkan slot atau perpanjang langganan',' · done ':' · selesai ',' until ':' hingga ',' habits':' kebiasaan','Lv. ':'Lv. ','Level ':'Level ',' · to next ':' · menuju berikutnya ',' · max':' · maks','» and all its history will be deleted.':'» dan seluruh riwayatnya akan dihapus.','Plan «':'Paket «','» until ':'» hingga ',' (demo)':' (demo)','Theme «Sunset»':'Tema «Senja»','Theme «Forest»':'Tema «Hutan»','Theme «Neon»':'Tema «Neon»','Frame «Fire»':'Bingkai «Api»','Frame «Ice»':'Bingkai «Es»','Title «Early bird»':'Gelar «Si Pagi»','Early bird':'Si Pagi','Title «Iron will»':'Gelar «Tekad Baja»','Iron will':'Tekad Baja','Title «No days off»':'Gelar «Tanpa Libur»','No days off':'Tanpa Libur','Remove':'Lepas','Equip':'Pakai','Buy · ':'Beli · ','Not enough coins: need ':'Koin kurang: butuh ','Up to 10 habits':'Hingga 10 kebiasaan','+10% coins in games':'+10% koin di game','Badge «Start»':'Lencana «Mulai»','Up to 15 habits':'Hingga 15 kebiasaan','+25% coins in games':'+25% koin di game','Silver achievements':'Pencapaian perak','Badge «Plus»':'Lencana «Plus»','Up to 30 habits':'Hingga 30 kebiasaan','+50% coins in games':'+50% koin di game','Gold and silver achievements':'Pencapaian emas dan perak','Gold avatar frame and «Legend» title':'Bingkai avatar emas dan gelar «Legenda»',' · until ':' · hingga ','Extend by 30 days':'Perpanjang 30 hari','Choose':'Pilih',' (attempts today: ':' (percobaan hari ini: ',' · subscription bonus +':' · bonus langganan +','⚡ Catch the sparks':'⚡ Tangkap percikan','➕ Quick math':'➕ Hitung cepat','All extra slots bought':'Semua slot tambahan sudah dibeli','+1 habit slot · ':'+1 slot kebiasaan · ',' 🪙 (bought ':' 🪙 (dibeli ',' of 5)':' dari 5)','🐦 Flappy bird':'🐦 Burung','Game over: +':'Game selesai: +','Out of attempts for today':'Percobaan hari ini habis','Score: ':'Skor: ',' · left ':' · sisa ',' s · a bomb takes 5 points':' dtk · bom mengurangi 5 poin','Bomb':'Bom',' · level ':' · level ',' s · mistake or timeout: −1':' dtk · salah atau waktu habis: −1','Wrong: −1':'Salah: −1','Time is up: −1':'Waktu habis: −1','Tap the screen to fly up and pass between the pipes':'Ketuk layar untuk terbang dan lewati celah pipa','No more slots available':'Tidak ada slot lagi','Slot bought: habit limit ':'Slot dibeli: batas kebiasaan ','Music is not supported':'Musik tidak didukung','Could not start the music':'Musik gagal diputar','Test bonus: +100 🪙':'Bonus uji: +100 🪙','Today':'Hari ini','Add':'Tambah','🎮 Games & shop':'🎮 Game & toko','💎 Subscription':'💎 Langganan','Subscription':'Langganan','Subscription lasts 30 days. Payment currently runs in demo mode.':'Langganan berlaku 30 hari. Pembayaran saat ini masih mode demo.','Not now':'Nanti saja','Close':'Tutup','Games & shop':'Game & toko','🎨 Cosmetics: themes, frames, titles':'🎨 Tampilan: tema, bingkai, gelar','Cosmetics':'Tampilan','Delete habit?':'Hapus kebiasaan?','Delete':'Hapus','Cancel':'Batal','Open profile':'Buka profil','Background music':'Musik latar','New habit':'Kebiasaan baru','Habit name':'Nama kebiasaan','Category':'Kategori','Profile':'Profil','Mini-games':'Mini game','Language':'Bahasa','Rhythm — habit tracker':'Ritme — pelacak kebiasaan','Times per day':'Kali per hari','Days of the week':'Hari dalam pekan','🎯 Quests':'🎯 Misi','Quests':'Misi','Complete every habit for today (3+)':'Selesaikan semua kebiasaan hari ini (3+)','Check in 3 habits today':'Check-in 3 kebiasaan hari ini','Play any game':'Mainkan game apa saja','Claim':'Ambil','Claimed':'Sudah diambil','Not done':'Belum selesai','Partner quests coming soon':'Misi mitra segera hadir','Are you sure?':'Apakah kamu yakin?','Buy':'Beli','Day off today':'Libur hari ini','Every day':'Setiap hari'};
+X.tr={'Free':'Ücretsiz','Start':'Başlangıç','Plus':'Plus','Max':'Maks','Subscription «':'Abonelik «','» has expired':'» sona erdi','Health':'Sağlık','Sport':'Spor','Study':'Ders','Work':'İş','Home':'Ev','Beginner':'Acemi','Learner':'Öğrenci','Practitioner':'Uygulayıcı','Master':'Usta','Legend':'Efsane','First step':'İlk adım','First check-in':'İlk işaret','Spark':'Kıvılcım','3 days in a row':'Üst üste 3 gün','Week of power':'Güç haftası','7 days in a row':'Üst üste 7 gün','Habit':'Alışkanlık','21 days in a row':'Üst üste 21 gün','Hundred':'Yüz','100 check-ins':'100 işaret','Perfect day':'Mükemmel gün','All habits in one day (3+)':'Bir günde tüm alışkanlıklar (3+)','Silver: month':'Gümüş: ay','30 days in a row · Plus':'Üst üste 30 gün · Plus','Silver: 300':'Gümüş: 300','300 check-ins · Plus':'300 işaret · Plus','Silver: seven':'Gümüş: yedi','7 habits at once · Plus':'Aynı anda 7 alışkanlık · Plus','Gold: 100 days':'Altın: 100 gün','100 days in a row · Max':'Üst üste 100 gün · Maks','Gold: 1000':'Altın: 1000','1000 check-ins · Max':'1000 işaret · Maks','Gold: ten':'Altın: on','Perfect day with 10 habits · Max':'10 alışkanlıkla mükemmel gün · Maks','🏆 Achievement: ':'🏆 Başarım: ','⭐ New level: ':'⭐ Yeni seviye: ','Guest':'Misafir','Done this week: ':'Bu hafta yapılan: ','Habits on pause: ':'Duraklatılan alışkanlıklar: ','. Renew your subscription, buy a slot or delete the extras.':'. Aboneliği yenile, yuva satın al veya fazlalıkları sil.','Open subscription':'Aboneliği aç','Nothing here yet. Add your first habit, for example «A glass of water in the morning».':'Henüz bir şey yok. İlk alışkanlığını ekle, örneğin «Sabah bir bardak su».',' of ':' / ','Mark «':'İşaretle «','» for today':'» bugün için','Streak: ':'Seri: ','Start today':'Bugün başla','Delete «':'Sil «','On pause: free a slot or renew your subscription':'Duraklatıldı: yuva aç veya aboneliği yenile',' · done ':' · yapılan ',' until ':' tarihine kadar ',' habits':' alışkanlık','Lv. ':'Sv. ','Level ':'Seviye ',' · to next ':' · sonrakine ',' · max':' · maks','» and all its history will be deleted.':'» ve tüm geçmişi silinecek.','Plan «':'Plan «','» until ':'» şu tarihe kadar: ',' (demo)':' (demo)','Theme «Sunset»':'Tema «Gün Batımı»','Theme «Forest»':'Tema «Orman»','Theme «Neon»':'Tema «Neon»','Frame «Fire»':'Çerçeve «Ateş»','Frame «Ice»':'Çerçeve «Buz»','Title «Early bird»':'Unvan «Erkenci Kuş»','Early bird':'Erkenci Kuş','Title «Iron will»':'Unvan «Demir İrade»','Iron will':'Demir İrade','Title «No days off»':'Unvan «Tatilsiz»','No days off':'Tatilsiz','Remove':'Çıkar','Equip':'Kuşan','Buy · ':'Satın al · ','Not enough coins: need ':'Yeterli jeton yok: gereken ','Up to 10 habits':'10 alışkanlığa kadar','+10% coins in games':'Oyunlarda %10 fazla jeton','Badge «Start»':'Rozet «Başlangıç»','Up to 15 habits':'15 alışkanlığa kadar','+25% coins in games':'Oyunlarda %25 fazla jeton','Silver achievements':'Gümüş başarımlar','Badge «Plus»':'Rozet «Plus»','Up to 30 habits':'30 alışkanlığa kadar','+50% coins in games':'Oyunlarda %50 fazla jeton','Gold and silver achievements':'Altın ve gümüş başarımlar','Gold avatar frame and «Legend» title':'Altın avatar çerçevesi ve «Efsane» unvanı',' · until ':' · şu tarihe kadar: ','Extend by 30 days':'30 gün uzat','Choose':'Seç',' (attempts today: ':' (bugünkü deneme: ',' · subscription bonus +':' · abonelik bonusu +','⚡ Catch the sparks':'⚡ Kıvılcımları yakala','➕ Quick math':'➕ Hızlı hesap','All extra slots bought':'Tüm ek yuvalar satın alındı','+1 habit slot · ':'+1 alışkanlık yuvası · ',' 🪙 (bought ':' 🪙 (alınan ',' of 5)':' / 5)','🐦 Flappy bird':'🐦 Kuşçuk','Game over: +':'Oyun bitti: +','Out of attempts for today':'Bugünkü deneme hakkı bitti','Score: ':'Puan: ',' · left ':' · kalan ',' s · a bomb takes 5 points':' sn · bomba 5 puan alır','Bomb':'Bomba',' · level ':' · seviye ',' s · mistake or timeout: −1':' sn · hata veya süre aşımı: −1','Wrong: −1':'Yanlış: −1','Time is up: −1':'Süre doldu: −1','Tap the screen to fly up and pass between the pipes':'Uçmak için ekrana dokun ve borular arasından geç','No more slots available':'Başka yuva yok','Slot bought: habit limit ':'Yuva alındı: alışkanlık sınırı ','Music is not supported':'Müzik desteklenmiyor','Could not start the music':'Müzik başlatılamadı','Test bonus: +100 🪙':'Test bonusu: +100 🪙','Today':'Bugün','Add':'Ekle','🎮 Games & shop':'🎮 Oyunlar ve mağaza','💎 Subscription':'💎 Abonelik','Subscription':'Abonelik','Subscription lasts 30 days. Payment currently runs in demo mode.':'Abonelik 30 gün sürer. Ödeme şimdilik demo modunda.','Not now':'Şimdi değil','Close':'Kapat','Games & shop':'Oyunlar ve mağaza','🎨 Cosmetics: themes, frames, titles':'🎨 Görünüm: temalar, çerçeveler, unvanlar','Cosmetics':'Görünüm','Delete habit?':'Alışkanlık silinsin mi?','Delete':'Sil','Cancel':'İptal','Open profile':'Profili aç','Background music':'Arka plan müziği','New habit':'Yeni alışkanlık','Habit name':'Alışkanlık adı','Category':'Kategori','Profile':'Profil','Mini-games':'Mini oyunlar','Language':'Dil','Rhythm — habit tracker':'Ritim — alışkanlık takibi','Times per day':'Günde kaç kez','Days of the week':'Haftanın günleri','🎯 Quests':'🎯 Görevler','Quests':'Görevler','Complete every habit for today (3+)':'Bugünün tüm alışkanlıklarını tamamla (3+)','Check in 3 habits today':'Bugün 3 alışkanlığı işaretle','Play any game':'Herhangi bir oyun oyna','Claim':'Al','Claimed':'Alındı','Not done':'Tamamlanmadı','Partner quests coming soon':'Ortak görevler yakında','Are you sure?':'Emin misin?','Buy':'Satın al','Day off today':'Bugün izin günü','Every day':'Her gün'};
+function n(r,e,k,es,pt,hi){a(r,e,k);X.es[e]=es;X.pt[e]=pt;X.hi[e]=hi;}
+n('Рамка аватара','Avatar frame','Аватар жақтауы','Marco del avatar','Moldura do avatar','अवतार फ्रेम');X.id['Avatar frame']='Bingkai avatar';X.tr['Avatar frame']='Avatar çerçevesi';
+n('Без рамки','No frame','Жақтаусыз','Sin marco','Sem moldura','कोई फ्रेम नहीं');X.id['No frame']='Tanpa bingkai';X.tr['No frame']='Çerçevesiz';
+n('Золотая','Golden','Алтын','Dorado','Dourada','सुनहरा');X.id['Golden']='Emas';X.tr['Golden']='Altın';
+n('Подарок: +','Gift: +','Сыйлық: +','Regalo: +','Presente: +','उपहार: +');X.id['Gift: +']='Hadiah: +';X.tr['Gift: +']='Hediye: +';
+n('Аккаунт ограничен: синхронизация и оплата отключены','Account restricted: sync and payments are disabled','Аккаунт шектелген: синхрондау және төлем өшірілген','Cuenta restringida: sincronización y pagos desactivados','Conta restrita: sincronização e pagamentos desativados','खाता सीमित है: सिंक और भुगतान बंद हैं');X.id['Account restricted: sync and payments are disabled']='Akun dibatasi: sinkronisasi dan pembayaran dinonaktifkan';X.tr['Account restricted: sync and payments are disabled']='Hesap kısıtlandı: senkronizasyon ve ödemeler kapalı';
+n('Имитировать подарок +250 🪙','Simulate a gift +250 🪙','Сыйлықты имитациялау +250 🪙','Simular regalo +250 🪙','Simular presente +250 🪙','उपहार का अनुकरण +250 🪙');X.id['Simulate a gift +250 🪙']='Simulasikan hadiah +250 🪙';X.tr['Simulate a gift +250 🪙']='Hediyeyi simüle et +250 🪙';
+n('Имитировать блокировку','Simulate a ban','Бұғаттауды имитациялау','Simular bloqueo','Simular bloqueio','ब्लॉक का अनुकरण');X.id['Simulate a ban']='Simulasikan pemblokiran';X.tr['Simulate a ban']='Engellemeyi simüle et';
+n('Снять блокировку (демо)','Lift the ban (demo)','Бұғатты алу (демо)','Quitar el bloqueo (demo)','Remover o bloqueio (demo)','ब्लॉक हटाएँ (डेमो)');X.id['Lift the ban (demo)']='Cabut pemblokiran (demo)';X.tr['Lift the ban (demo)']='Engeli kaldır (demo)';
+n('Нажмите на открытое достижение, чтобы сделать его титулом','Tap an unlocked achievement to make it your title','Ашылған жетістікті титул ету үшін басыңыз','Toca un logro desbloqueado para usarlo como título','Toque em uma conquista desbloqueada para usá-la como título','खुली हुई उपलब्धि को उपाधि बनाने के लिए उस पर टैप करें');X.id['Tap an unlocked achievement to make it your title']='Ketuk pencapaian yang terbuka untuk dijadikan gelar';X.tr['Tap an unlocked achievement to make it your title']='Başarımı unvan yapmak için açılmış başarıma dokun';
+n('Раз в день','Times per day','Күніне рет','Veces al día','Vezes por dia','दिन में बार');
+n('Дни недели','Days of the week','Апта күндері','Días de la semana','Dias da semana','सप्ताह के दिन');
+n('🎯 Задания','🎯 Quests','🎯 Тапсырмалар','🎯 Misiones','🎯 Missões','🎯 मिशन');
+n('Задания','Quests','Тапсырмалар','Misiones','Missões','मिशन');
+n('Выполни все привычки на сегодня (от 3)','Complete every habit for today (3+)','Бүгінгі барлық әдетті орында (3-тен)','Completa todos los hábitos de hoy (3+)','Conclua todos os hábitos de hoje (3+)','आज की सभी आदतें पूरी करें (3+)');
+n('Отметь 3 привычки сегодня','Check in 3 habits today','Бүгін 3 әдетті белгіле','Registra 3 hábitos hoy','Registre 3 hábitos hoje','आज 3 आदतें चिह्नित करें');
+n('Сыграй в любую игру','Play any game','Кез келген ойын ойна','Juega a cualquier juego','Jogue qualquer jogo','कोई भी गेम खेलें');
+n('Забрать','Claim','Алу','Reclamar','Resgatar','पाएँ');
+n('Получено','Claimed','Алынды','Recibido','Resgatado','मिल गया');
+n('Не выполнено','Not done','Орындалмады','Pendiente','Pendente','अधूरा');
+n('Партнёрские задания скоро','Partner quests coming soon','Серіктес тапсырмалары жақында','Misiones de socios muy pronto','Missões de parceiros em breve','पार्टनर मिशन जल्द आ रहे हैं');
+n('Вы уверены?','Are you sure?','Сенімдісіз бе?','¿Estás seguro?','Tem certeza?','क्या आप सुनिश्चित हैं?');
+n('Купить','Buy','Сатып алу','Comprar','Comprar','खरीदें');
+n('Сегодня выходной','Day off today','Бүгін демалыс','Hoy es día libre','Hoje é folga','आज छुट्टी');
+n('Каждый день','Every day','Күн сайын','Todos los días','Todos os dias','रोज़');
+n('Другое','Other','Басқа','Otros','Outros','अन्य');X.id['Other']='Lainnya';X.tr['Other']='Diğer';
+n('Категории','Categories','Санаттар','Categorías','Categorias','श्रेणियाँ');X.id['Categories']='Kategori';X.tr['Categories']='Kategoriler';
+n('Название категории','Category name','Санат атауы','Nombre de la categoría','Nome da categoria','श्रेणी का नाम');X.id['Category name']='Nama kategori';X.tr['Category name']='Kategori adı';
+n('💬 Поддержка','💬 Support','💬 Қолдау','💬 Soporte','💬 Suporte','💬 सहायता');X.id['💬 Support']='💬 Dukungan';X.tr['💬 Support']='💬 Destek';
+n('Поиск привычек','Search habits','Әдеттерді іздеу','Buscar hábitos','Buscar hábitos','आदतें खोजें');X.id['Search habits']='Cari kebiasaan';X.tr['Search habits']='Alışkanlık ara';
+n('Тема','Theme','Тақырып','Tema','Tema','थीम');X.id['Theme']='Tema';X.tr['Theme']='Tema';
+n('Играть снова','Play again','Қайта ойнау','Jugar otra vez','Jogar de novo','फिर खेलें');X.id['Play again']='Main lagi';X.tr['Play again']='Tekrar oyna';
+n('В меню','Back to menu','Мәзірге','Al menú','Ao menu','मेनू पर वापस');X.id['Back to menu']='Ke menu';X.tr['Back to menu']='Menüye dön';
+function m(r,e,k,es,pt,hi,id,tu){n(r,e,k,es,pt,hi);X.id[e]=id;X.tr[e]=tu;}
+m('⚙ Расписание','⚙ Schedule','⚙ Кесте','⚙ Horario','⚙ Agenda','⚙ शेड्यूल','⚙ Jadwal','⚙ Program');
+m('Начните с готовых:','Start with a ready-made one:','Дайын нұсқадан бастаңыз:','Empieza con una lista:','Comece com uma pronta:','तैयार आदत से शुरू करें:','Mulai dari yang siap pakai:','Hazır birinden başla:');
+m('Стакан воды','A glass of water','Бір стақан су','Un vaso de agua','Um copo de água','एक गिलास पानी','Segelas air','Bir bardak su');
+m('Зарядка','Morning exercise','Таңғы жаттығу','Ejercicio matutino','Exercício matinal','सुबह की कसरत','Olahraga pagi','Sabah egzersizi');
+m('Читать 15 минут','Read for 15 minutes','15 минут оқу','Leer 15 minutos','Ler por 15 minutos','15 मिनट पढ़ें','Baca 15 menit','15 dakika oku');
+m('Лечь спать вовремя','Go to bed on time','Уақытында ұйықтау','Acostarse a tiempo','Dormir na hora','समय पर सोएँ','Tidur tepat waktu','Zamanında yat');
+m('Изменить привычку','Edit habit','Әдетті өзгерту','Editar hábito','Editar hábito','आदत बदलें','Ubah kebiasaan','Alışkanlığı düzenle');
+m('Сохранить','Save','Сақтау','Guardar','Salvar','सेव करें','Simpan','Kaydet');
+m('Конфиденциальность','Privacy','Құпиялылық','Privacidad','Privacidade','गोपनीयता','Privasi','Gizlilik');
+m('Удалить мои данные','Delete my data','Деректерімді жою','Eliminar mis datos','Excluir meus dados','मेरा डेटा हटाएँ','Hapus data saya','Verilerimi sil');
+m('Все ваши данные будут удалены без возможности восстановления.','All your data will be permanently deleted.','Барлық деректеріңіз біржола жойылады.','Todos tus datos se eliminarán de forma permanente.','Todos os seus dados serão excluídos permanentemente.','आपका सारा डेटा हमेशा के लिए हटा दिया जाएगा।','Semua data kamu akan dihapus permanen.','Tüm verilerin kalıcı olarak silinecek.');
+m('Нажмите, когда ложитесь спать','Tap when you go to bed','Ұйықтауға жатқанда басыңыз','Toca cuando te acuestes','Toque quando for dormir','सोने जाते समय दबाएँ','Ketuk saat kamu akan tidur','Yatağa girerken dokun');
+m('Нажмите, если вчера лёг вовремя','Tap if you went to bed on time yesterday','Кеше уақытында жатсаңыз, басыңыз','Toca si ayer te acostaste a tiempo','Toque se ontem você dormiu na hora','अगर कल समय पर सोए थे तो दबाएँ','Ketuk jika kemarin kamu tidur tepat waktu','Dün zamanında yattıysan dokun');
+m('Откроется в 18:00','Opens at 18:00','18:00-де ашылады','Se abre a las 18:00','Abre às 18:00','18:00 बजे खुलेगा','Dibuka pukul 18.00','18:00 itibarıyla açılır');
+m('Слишком поздно: цель до ','Too late: the goal is by ','Тым кеш: мақсат уақыты ','Demasiado tarde: la meta es antes de las ','Tarde demais: a meta é antes das ','बहुत देर हो गई: लक्ष्य समय ','Terlalu larut: target sebelum ','Çok geç: hedef saati ');
+m('Ночная привычка (сон)','Night habit (sleep)','Түнгі әдет (ұйқы)','Hábito nocturno (sueño)','Hábito noturno (sono)','रात की आदत (नींद)','Kebiasaan malam (tidur)','Gece alışkanlığı (uyku)');
+m('Лечь до','In bed by','Дейін жату','Acostarse antes de','Dormir até','सोने का समय','Tidur sebelum','Yatış saati');
+function trDom(){document.documentElement.lang=LANG;if(LANG==='ru')return;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,L=[];
+ while((n=w.nextNode())){if(n.parentNode.tagName==='SCRIPT')continue;var t=n.nodeValue.trim();if(t&&D[t])L.push([n,t]);}
+ L.forEach(function(x){x[0].nodeValue=x[0].nodeValue.replace(x[1],tr(x[1]));});
+ document.querySelectorAll('[aria-label],[placeholder]').forEach(function(e){['aria-label','placeholder'].forEach(function(k){var v=e.getAttribute(k);if(v&&D[v])e.setAttribute(k,tr(v));});});
+ document.title=tr(document.title);}
+trDom();
+(function(){var l=document.getElementById('ll');Object.keys(LANGS).forEach(function(k){var b=document.createElement('button');b.className='btn'+(k===LANG?'':' alt');if(k!==LANG)b.style.cssText='border:1px solid var(--line);color:var(--ink)';b.textContent=FLAGS[k]+' '+LANGS[k];b.onclick=function(){try{localStorage.setItem('ritm:lang',k);}catch(e){}location.reload();};l.appendChild(b);});
+ document.getElementById('lb').textContent=FLAGS[LANG];document.getElementById('lb').onclick=function(){document.getElementById('lo').classList.add('show');};document.getElementById('lclose').onclick=function(){document.getElementById('lo').classList.remove('show');};})();
+(function(){var h=document.documentElement,b=document.getElementById('tb'),sv=null;try{sv=localStorage.getItem('ritm:theme');}catch(e){}
+ if(!sv&&tg0&&tg0.colorScheme)sv=tg0.colorScheme;if(sv)h.setAttribute('data-theme',sv);
+ function dark(){var t=h.getAttribute('data-theme');if(t)return t==='dark';return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);}
+ function icon(){b.textContent=dark()?'☀️':'🌙';try{if(tg0&&tg0.setHeaderColor){var c=dark()?'#0A0F24':'#EEF1F8';tg0.setHeaderColor(c);tg0.setBackgroundColor(c);}}catch(e){}}
+ b.onclick=function(){var n=dark()?'light':'dark';h.setAttribute('data-theme',n);try{localStorage.setItem('ritm:theme',n);}catch(e){}icon();};icon();})();
+
+var KEY='ritm:v2',SQ='';
+var PLANS=[{n:tr('Бесплатно'),cap:5,b:0},{n:tr('Старт'),cap:10,b:.1,price:49},{n:tr('Плюс'),cap:15,b:.25,price:79},{n:tr('Макс'),cap:30,b:.5,price:149}];
+function cap(){return PLANS[state.plan].cap+state.slots;}
+var KKW=['Дүйсенбі','Сейсенбі','Сәрсенбі','Бейсенбі','Жұма','Сенбі','Жексенбі'],KKS=['Дс','Сс','Ср','Бс','Жм','Сб','Жс'],KKM=['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
+function dLong(d){return LANG==='kk'?KKW[(d.getDay()+6)%7]+', '+d.getDate()+' '+KKM[d.getMonth()]:d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});}
+function fmt(t){var d=new Date(t);return LANG==='kk'?('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear():d.toLocaleDateString(LOC);}
+function checkPlan(){if(state.plan&&Date.now()>state.planUntil){var nm=PLANS[state.plan].n;state.plan=0;save();setTimeout(function(){toast(tr('Подписка «')+nm+tr('» закончилась'));},700);}}
+function applyTheme(){var r=document.documentElement.style,v=state.eq.theme;if(v){r.setProperty('--accent',v);r.setProperty('--on-accent','#14203A');}else{r.removeProperty('--accent');r.removeProperty('--on-accent');}}
+var CATS=[{id:'health',n:tr('Здоровье'),c:'#0E9F8A',i:'🌿'},{id:'sport',n:tr('Спорт'),c:'#F0713C',i:'🏃'},{id:'study',n:tr('Учёба'),c:'#4C6FFF',i:'📚'},{id:'work',n:tr('Работа'),c:'#B063E8',i:'💼'},{id:'home',n:tr('Дом'),c:'#D9A21B',i:'🏠'},{id:'other',n:tr('Другое'),c:'#7B8BA8',i:'🗂'}];
+var LV=[{x:0,n:tr('Новичок')},{x:100,n:tr('Ученик')},{x:300,n:tr('Практик')},{x:700,n:tr('Мастер')},{x:1500,n:tr('Легенда')}];
+var ACH=[
+ {id:'first',t:tr('Первый шаг'),d:tr('Первая отметка'),ok:function(s){return s.total>=1;}},
+ {id:'s3',t:tr('Огонёк'),d:tr('3 дня подряд'),ok:function(s){return s.best>=3;}},
+ {id:'s7',t:tr('Неделя силы'),d:tr('7 дней подряд'),ok:function(s){return s.best>=7;}},
+ {id:'s21',t:tr('Привычка'),d:tr('21 день подряд'),ok:function(s){return s.best>=21;}},
+ {id:'t100',t:tr('Сотня'),d:tr('100 отметок'),ok:function(s){return s.total>=100;}},
+ {id:'perf',t:tr('Идеальный день'),d:tr('Все привычки за день (от 3)'),ok:function(s){return s.perfect;}},
+ {id:'sv1',tier:2,t:tr('Серебро: месяц'),d:tr('30 дней подряд · Плюс'),ok:function(s){return s.best>=30;}},
+ {id:'sv2',tier:2,t:tr('Серебро: 300'),d:tr('300 отметок · Плюс'),ok:function(s){return s.total>=300;}},
+ {id:'sv3',tier:2,t:tr('Серебро: семёрка'),d:tr('7 привычек сразу · Плюс'),ok:function(s){return s.n>=7;}},
+ {id:'gd1',tier:3,t:tr('Золото: 100 дней'),d:tr('100 дней подряд · Макс'),ok:function(s){return s.best>=100;}},
+ {id:'gd2',tier:3,t:tr('Золото: 1000'),d:tr('1000 отметок · Макс'),ok:function(s){return s.total>=1000;}},
+ {id:'gd3',tier:3,t:tr('Золото: десятка'),d:tr('Идеальный день при 10 привычках · Макс'),ok:function(s){return s.perfect&&s.n>=10;}}
+];
+var tg=null,user=null;
+try{tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();try{tg.disableVerticalSwipes&&tg.disableVerticalSwipes();}catch(e){}user=tg.initDataUnsafe&&tg.initDataUnsafe.user;}}catch(e){}
+var state={habits:[],plan:0,planUntil:0,coins:0,slots:0,plays:{},ach:{},done:0,xl:{},owned:{},eq:{},q:{},cats:[],col:{}};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var s=JSON.parse(r);if(s&&Array.isArray(s.habits)){state=s;state.ach=state.ach||{};state.coins=state.coins||0;state.slots=state.slots||0;state.plays=state.plays||{};state.plan=state.plan||(state.pro?1:0);state.planUntil=state.planUntil||0;state.owned=state.owned||{};state.eq=state.eq||{};state.xl=state.xl||{};state.q=state.q||{};state.cats=state.cats||[];state.col=state.col||{};if(state.done===undefined){state.done=0;state.habits.forEach(function(h){state.done+=Object.keys(h.done).length;});}}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function $(i){return document.getElementById(i);}
+function key(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x;}
+function ago(n){var d=new Date();d.setDate(d.getDate()-n);return key(d);}
+function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes();}
+function toMin(v){var p=String(v||'').split(':');return (Number(p[0])||0)*60+(Number(p[1])||0);}
+function pad2(n){return (n<10?'0':'')+n;}
+function clampBy(v){var m=toMin(v);if(!m)m=1380;m=Math.max(1200,Math.min(1439,m));return pad2(Math.floor(m/60))+':'+pad2(m%60);}
+function effIdx(h){return h.kind==='sleep'&&nowMin()<720?1:0;}
+function isE(h){return isD(h,effIdx(h));}
+function schE(h){return sch(h,effIdx(h));}
+function sleepInfo(h){var m=nowMin(),mode=m<720?'morning':(m<1080?'mid':'evening');return {mode:mode,hint:mode==='morning'?tr('Нажмите, если вчера лёг вовремя'):(mode==='mid'?tr('Откроется в 18:00'):tr('Нажмите, когда ложитесь спать'))};}
+function sleepTap(h){var sl=sleepInfo(h);if(sl.mode==='mid')return;if(sl.mode==='evening'&&nowMin()>toMin(h.by||'23:00')){toast(tr('Слишком поздно: цель до ')+(h.by||'23:00'));return;}
+ var key=ago(sl.mode==='morning'?1:0),pl=level(stats().xp);if(cnt(h,key)>=1){h.done[key]=0;xpRevoke(h,key);}else{h.done[key]=1;xpAward(h,key);}buzz();save();render();checkAch(pl);}
+var lastTap=null;
+/* опыт: за каждую пару «привычка + день» начисляется один раз; журнал xl помнит последние дни */
+function xpAward(h,dk){var k=h.id+'|'+dk;if(state.xl[k])return;state.xl[k]=Date.now();state.done++;}
+function xpRevoke(h,dk){delete state.xl[h.id+'|'+dk];state.done=Math.max(0,state.done-1);}
+function xpOnDelete(id){var now=Date.now();Object.keys(state.xl).forEach(function(k){if(k.indexOf(id+'|')===0&&now-state.xl[k]<86400000){delete state.xl[k];state.done=Math.max(0,state.done-1);}});}
+function cnt(h,d){return h.done[d]||0;}
+function isD(h,i){return cnt(h,ago(i))>=(h.times||1);}
+function sch(h,i){var d=new Date();d.setDate(d.getDate()-i);return !h.days||h.days.indexOf((d.getDay()+6)%7)>-1;}
+function wdn(w){return LANG==='kk'?KKS[w]:new Date(2024,0,1+w).toLocaleDateString(LOC,{weekday:'short'});}
+function schedTxt(h){var d=h.days||[0,1,2,3,4,5,6];return (h.kind==='sleep'?'🌙 '+tr('Лечь до')+' '+(h.by||'23:00')+' · ':'')+(h.times>1?cnt(h,ago(0))+tr(' из ')+h.times+' · ':'')+(d.length===7?tr('Каждый день'):d.map(wdn).join(' '));}
+function streak(h){var n=0,i=0;if(sch(h,0)&&!isD(h,0))i=1;while(i<800){if(sch(h,i)){if(isD(h,i))n++;else break;}i++;}return n;}
+function pct7(h){var c=0,t=0;for(var i=0;i<7;i++)if(sch(h,i)){t++;if(isD(h,i))c++;}return t?Math.round(c/t*100):0;}
+function buzz(t){try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function stats(){var best=0,today=0,act=state.habits.slice(0,cap()),sc=act.filter(function(h){return schE(h);});act.forEach(function(h){best=Math.max(best,streak(h));});sc.forEach(function(h){if(isE(h))today++;});
+ return {total:state.done,best:best,n:act.length,xp:state.done*10,perfect:sc.length>=3&&today===sc.length,today:today};}
+function level(xp){var i=0;while(i<LV.length-1&&xp>=LV[i+1].x)i++;return i;}
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show');},2800);}
+function checkAch(prevLvl){var s=stats(),msg=null;
+ ACH.forEach(function(a){if(!state.ach[a.id]&&(!a.tier||state.plan>=a.tier)&&a.ok(s)){state.ach[a.id]=ago(0);msg=tr('🏆 Достижение: ')+a.t;}});
+ var L=level(s.xp);if(L>prevLvl)msg=tr('⭐ Новый уровень: ')+LV[L].n;
+ if(msg){toast(msg);buzz('heavy');}save();}
+var GOLD='#E5B53B';
+function curFrame(){var f=state.eq.frame;if(f==='none')return 'none';if(f===GOLD)return state.plan===3?GOLD:'none';if(f)return f;return state.plan===3?GOLD:'none';}
+function avatar(node){node.innerHTML='';var cf=curFrame();node.style.boxShadow=cf==='none'?'none':'0 0 0 3px '+cf;var nm=(user&&user.first_name)||tr('Гость');
+ if(user&&user.photo_url){var im=new Image();im.alt='';im.src=user.photo_url;im.onerror=function(){node.textContent=nm.charAt(0).toUpperCase();};node.appendChild(im);}
+ else node.textContent=nm.charAt(0).toUpperCase();}
+function ring(p,c){var r=18,C=2*Math.PI*r,w=el('div','ring');
+ w.innerHTML='<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--track)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="'+c+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(C*p/100).toFixed(1)+' '+C.toFixed(1)+'"/></svg><em>'+p+'%</em>';
+ w.setAttribute('aria-label',tr('Выполнено за неделю: ')+p+'%');return w;}
+function render(){checkPlan();applyTheme();
+ var list=$('list');list.innerHTML='';var today=ago(0),done=0,n=state.habits.length;
+ if(n>cap()){var bn=el('div','banner',tr('На паузе привычек: ')+(n-cap())+tr('. Продлите подписку, докупите слот или удалите лишние.'));var bb=el('button','btn',tr('Открыть подписку'));bb.onclick=openPlans;bn.appendChild(bb);list.appendChild(bn);}
+ if(!n){var em=el('div','empty',tr('Начните с готовых:')),wr=el('div','wd');wr.style.marginTop='12px';
+  [['Стакан воды','health',8],['Зарядка','sport',1],['Читать 15 минут','study',1],['Лечь спать вовремя','health',1,'sleep']].forEach(function(x){var b=el('button','chip',tr(x[0]));b.style.flex='1 1 45%';b.onclick=function(){state.habits.push({id:Date.now()+Math.random(),name:tr(x[0]),cat:x[1],done:{},times:x[2],days:[0,1,2,3,4,5,6],kind:x[3],by:x[3]?'23:00':undefined});save();buzz('medium');render();};wr.appendChild(b);});em.appendChild(wr);list.appendChild(em);}
+ allCats().forEach(function(c){
+  var hs=state.habits.filter(function(h){return (allCats().some(function(x){return x.id===h.cat;})?h.cat:'other')===c.id&&(!SQ||h.name.toLowerCase().indexOf(SQ)>-1);});if(!hs.length)return;
+  var d=hs.filter(function(h){return isE(h);}).length;done+=d;
+  var sec=el('section','sec');sec.style.setProperty('--c',c.c);
+  var hd=el('div','sech',(colp(c.id,hs)?'▸ ':'▾ ')+c.i+' '+c.n);hd.setAttribute('role','button');hd.onclick=function(){state.col[c.id]=!colp(c.id,hs);save();render();};var sc0=hs.filter(function(h){return schE(h);}),dn0=sc0.filter(function(h){return isE(h);}).length,rg=ring(sc0.length?Math.round(dn0/sc0.length*100):0,c.c),rt=el('span','');rg.className='ring sm';rt.appendChild(rg);rt.appendChild(el('span','',d+tr(' из ')+hs.length));hd.appendChild(rt);sec.appendChild(hd);
+  (colp(c.id,hs)?[]:hs).forEach(function(h){
+   var row=el('div','row');row.style.setProperty('--c',c.c);var lk=state.habits.indexOf(h)>=cap();if(lk)row.style.opacity='.55';
+   var rest=!schE(h),dn=isE(h),b=el('button','chk'+(dn?' on':''),lk?'🔒':(rest?'–':(dn?'✓':((h.times||1)>1?cnt(h,today)+'/'+h.times:''))));if(lk||rest)b.disabled=true;if(!lk&&!rest&&(h.times||1)>1)b.style.fontSize='13px';if(h.kind==='sleep'&&!lk&&!rest){if(!dn)b.textContent='🌙';if(!dn&&sleepInfo(h).mode==='mid')b.disabled=true;}
+   if((h.times||1)>1&&h.kind!=='sleep'&&!lk&&!rest&&!dn){var need0=h.times,c00=cnt(h,today),pc=Math.round(c00/need0*100),Cc=2*Math.PI*19;b.className='chk multi';b.style.fontSize='';b.innerHTML='<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="var(--track)" stroke-width="4"/><circle cx="22" cy="22" r="19" fill="none" stroke="'+c.c+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(Cc*pc/100).toFixed(1)+' '+Cc.toFixed(1)+'"/></svg><span>'+pc+'%</span>';}
+   if(h.id===lastTap){b.classList.add('pop');lastTap=null;}
+   b.setAttribute('aria-label',tr('Отметить «')+h.name+tr('» на сегодня'));b.setAttribute('aria-pressed',dn?'true':'false');
+   b.onclick=function(){if(h.kind==='sleep'){sleepTap(h);return;}lastTap=h.id;var pl=level(stats().xp),need=h.times||1,c0=cnt(h,today);if(c0>=need){h.done[today]=0;xpRevoke(h,today);}else{h.done[today]=c0+1;if(c0+1>=need)xpAward(h,today);}buzz();save();render();checkAch(pl);};
+   var info=el('div','info');var nmEl=el('div','name',h.name);nmEl.style.cursor='pointer';nmEl.onclick=function(){openEdit(h);};info.appendChild(nmEl);info.appendChild(el('div','st',schedTxt(h)));
+   var s=streak(h);info.appendChild(el('div','st',s?tr('Серия: ')+s+' '+dw(s):tr('Начните сегодня')));
+   var x=el('button','del','×');x.setAttribute('aria-label',tr('Удалить «')+h.name+'»');
+   x.onclick=function(){askDel(h);};
+   if(lk)info.lastChild.textContent=tr('На паузе: освободите слот или продлите подписку');if(rest&&!lk)info.lastChild.textContent=tr('Сегодня выходной');if(h.kind==='sleep'&&!lk&&!rest&&!dn)info.lastChild.textContent=sleepInfo(h).hint;row.appendChild(b);row.appendChild(info);var pe=el('button','del','✎');pe.setAttribute('aria-label',tr('Изменить привычку'));pe.onclick=function(){openEdit(h);};if((h.kind!=='sleep')&&(h.times||1)>1&&cnt(h,today)>0&&!lk&&!rest){var mb=el('button','del','−');mb.setAttribute('aria-label','−');mb.onclick=function(){var need=h.times||1,c0=cnt(h,today);h.done[today]=c0-1;if(c0>=need)xpRevoke(h,today);buzz();save();render();};row.appendChild(mb);}
+ if((h.times||1)<=1||h.kind==='sleep')row.appendChild(ring(pct7(h),c.c));row.appendChild(pe);row.appendChild(x);sec.appendChild(row);});
+  list.appendChild(sec);});
+ $('sub').textContent=dLong(new Date())+(n?tr(' · выполнено ')+done+tr(' из ')+n:'');
+ $('srch').style.display=n>=8?'':'none';$('limit').textContent=PLANS[state.plan].n+(state.plan?tr(' до ')+fmt(state.planUntil):'')+': '+n+tr(' из ')+cap()+tr(' привычек');
+ var s=stats(),L=level(s.xp),nx=LV[L+1],nm=(user&&user.first_name)||tr('Гость');
+ $('uname').textContent=nm;$('lvl').textContent=tr('Ур. ')+(L+1)+' · 🪙 '+state.coins;
+ $('xpbar').style.width=(nx?Math.round((s.xp-LV[L].x)/(nx.x-LV[L].x)*100):100)+'%';avatar($('av'));}
+function titleText(v){if(!v)return '';if(String(v).indexOf('ach:')===0){var id=String(v).slice(4),r='';ACH.forEach(function(a){if(a.id===id&&state.ach[id])r=a.t;});return r;}return tr(v);}
+function openProf(){var s=stats(),L=level(s.xp),nx=LV[L+1];
+ avatar($('av2'));$('pname').textContent=((user&&user.first_name)||tr('Гость'))+(state.plan?' · '+['',tr('Старт'),tr('Плюс'),tr('Легенда')][state.plan]:'');
+ $('plvl').textContent=(titleText(state.eq.title)?'«'+titleText(state.eq.title)+'» · ':'')+tr('Уровень ')+(L+1)+' · '+LV[L].n+(nx?tr(' · до следующего ')+(nx.x-s.xp)+' XP':tr(' · максимум'));
+ var g=$('ach');g.innerHTML='';
+ ACH.forEach(function(a){var u=state.ach[a.id],sel=u&&state.eq.title==='ach:'+a.id,d=el('div','a'+(u?' pick':' lock')+(sel?' sel':''));d.appendChild(el('b','',(u?'🏆 ':'🔒 ')+a.t+(sel?' ✓':'')));d.appendChild(el('span','',a.d));
+  if(u)d.onclick=function(){if(state.eq.title==='ach:'+a.id)delete state.eq.title;else state.eq.title='ach:'+a.id;save();buzz();openProf();};g.appendChild(d);});
+ var fg=$('frames');fg.innerHTML='';var cf=curFrame();
+ var FR=[{v:'none',n:tr('Без рамки'),c:'var(--muted)',ok:true,sub:'\u00a0'},{v:GOLD,n:tr('Золотая'),c:GOLD,ok:state.plan===3,sub:tr('Макс'),plans:true}];
+ ITEMS.forEach(function(it){if(it.k==='frame')FR.push({v:it.v,n:it.n,c:it.v,ok:!!state.owned[it.id],sub:state.owned[it.id]?'\u00a0':it.p+' 🪙',shop:true});});
+ FR.forEach(function(f){var sel=f.ok&&cf===f.v,d=el('div','a'+(f.ok?' pick':' lock')+(sel?' sel':'')),b=el('b','');var dot=el('span','','●');dot.style.color=f.c;b.appendChild(dot);b.appendChild(document.createTextNode(' '+(f.ok?'':'🔒 ')+f.n+(sel?' ✓':'')));d.appendChild(b);d.appendChild(el('span','',f.sub));
+  d.onclick=function(){if(f.ok){state.eq.frame=f.v;save();buzz();openProf();}else if(f.plans){$('prof').classList.remove('show');openPlans();}else if(f.shop){$('prof').classList.remove('show');renderShop();$('shop').classList.add('show');}};fg.appendChild(d);});
+ $('prof').classList.add('show');}
+var selDays=[0,1,2,3,4,5,6],selTimes=1;
+var selSleep=false,selBy='23:00';
+function buildOpts(){var q=$('xq'),x=$('xo');q.innerHTML='';x.innerHTML='';
+ var r1=el('div','xr');r1.appendChild(el('span','st',tr('Раз в день')));var m=el('button','sb','−'),n=el('b','',selSleep?1:selTimes),pl=el('button','sb','+');
+ m.type=pl.type='button';if(selSleep)m.disabled=pl.disabled=true;
+ m.onclick=function(){selTimes=Math.max(1,selTimes-1);buildOpts();};pl.onclick=function(){selTimes=Math.min(50,selTimes+1);buildOpts();};
+ r1.appendChild(m);r1.appendChild(n);r1.appendChild(pl);q.appendChild(r1);
+ var r2=el('div','xr');r2.appendChild(el('span','st',tr('Дни недели')));x.appendChild(r2);
+ var r3=el('div','wd');for(var w=0;w<7;w++){(function(w){var b=el('button','chip'+(selDays.indexOf(w)>-1?' on':''),wdn(w));b.type='button';b.setAttribute('aria-pressed',selDays.indexOf(w)>-1?'true':'false');
+  b.onclick=function(){var k=selDays.indexOf(w);if(k>-1){if(selDays.length>1)selDays.splice(k,1);}else selDays.push(w);buildOpts();};r3.appendChild(b);})(w);}
+ x.appendChild(r3);
+ var r4=el('div','xr'),sb=el('button','chip'+(selSleep?' on':''),'🌙 '+tr('Ночная привычка (сон)'));sb.type='button';sb.onclick=function(){selSleep=!selSleep;buildOpts();};r4.appendChild(sb);x.appendChild(r4);
+ if(selSleep){var r5=el('div','xr'),ti=document.createElement('input');r5.appendChild(el('span','st',tr('Лечь до')));ti.type='time';ti.value=selBy;ti.style.cssText='font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)';ti.onchange=function(){selBy=clampBy(ti.value);ti.value=selBy;};r5.appendChild(ti);x.appendChild(r5);}}
+$('xt').onclick=function(){var x=$('xo');x.style.display=x.style.display==='none'?'':'none';};
+var edId=null;
+function openEdit(h){edId=h.id;$('edn').value=h.name;$('edq').value=h.times||1;$('edt2').value=h.by||'23:00';var isl=h.kind==='sleep';$('edqw').style.display=isl?'none':'';$('edtw').style.display=isl?'':'none';var s=$('edc');s.innerHTML='';allCats().forEach(function(c){var o=el('option','',c.i+' '+c.n);o.value=c.id;s.appendChild(o);});s.value=allCats().some(function(c){return c.id===h.cat;})?h.cat:'other';$('ed').classList.add('show');}
+$('eds').onclick=function(){var v=$('edn').value.trim();if(!v){$('edn').focus();return;}var h=state.habits.filter(function(z){return z.id===edId;})[0];if(h){h.name=v;h.cat=$('edc').value;if(h.kind==='sleep')h.by=clampBy($('edt2').value);else h.times=Math.max(1,Math.min(50,Number($('edq').value)||1));save();render();}$('ed').classList.remove('show');};
+$('edx').onclick=function(){$('ed').classList.remove('show');};
+function add(){var i=$('inp'),v=i.value.trim();if(!v){i.focus();return;}
+ if(state.habits.length>=cap()){openPlans();return;}
+ state.habits.push({id:Date.now()+Math.random(),name:v,cat:$('cat').value,done:{},times:selSleep?1:selTimes,days:selDays.slice().sort(),kind:selSleep?'sleep':undefined,by:selSleep?selBy:undefined});i.value='';selTimes=1;selSleep=false;selBy='23:00';selDays=[0,1,2,3,4,5,6];$('xo').style.display='none';buildOpts();save();buzz('medium');render();}
+var EMO=['⭐','💧','🍎','🧘','🎨','🎵','💰','🐶','🌙','🧹'],COL=['#E5484D','#F0713C','#D9A21B','#30A46C','#0E9F8A','#3E63DD','#8E4EC6','#D6409F'],ce=EMO[0],cc=COL[0];
+function colp(id,hs){if(SQ)return false;var v=state.col[id];if(v!==undefined)return !!v;if(state.habits.length<12)return false;return !hs.some(function(h){return schE(h)&&!isE(h);});}
+function allCats(){return CATS.concat(state.cats);}
+function fillCats(){var s=$('cat'),v=s.value;s.innerHTML='';allCats().forEach(function(c){var o=el('option','',c.i+' '+c.n);o.value=c.id;s.appendChild(o);});if(v&&allCats().some(function(c){return c.id===v;}))s.value=v;}
+function renderCM(){var l=$('cml');l.innerHTML='';
+ state.cats.forEach(function(c){var r=el('div','row'),i=el('div','info');r.style.setProperty('--c',c.c);i.appendChild(el('div','name',c.i+' '+c.n));r.appendChild(i);
+  var d=el('button','del','×');d.setAttribute('aria-label',tr('Удалить «')+c.n+'»');
+  d.onclick=function(){state.habits.forEach(function(h){if(h.cat===c.id)h.cat='other';});state.cats=state.cats.filter(function(z){return z.id!==c.id;});save();fillCats();render();renderCM();};
+  r.appendChild(d);l.appendChild(r);});
+ var e=$('cme');e.innerHTML='';EMO.forEach(function(x){var b=el('button',x===ce?'on':'',x);b.type='button';b.onclick=function(){ce=x;renderCM();};e.appendChild(b);});
+ var k=$('cmc');k.innerHTML='';COL.forEach(function(x){var b=el('button',x===cc?'on':'','');b.type='button';b.style.background=x;b.setAttribute('aria-label',x);b.onclick=function(){cc=x;renderCM();};k.appendChild(b);});}
+$('cman').onclick=function(){renderCM();$('cm').classList.add('show');};
+$('cmx').onclick=function(){$('cm').classList.remove('show');};
+$('cma').onclick=function(){var v=$('cmn').value.trim();if(!v){$('cmn').focus();return;}if(state.cats.length>=12){toast('12 / 12');return;}
+ var id='u'+Date.now();state.cats.push({id:id,n:v,c:cc,i:ce,u:1});$('cmn').value='';save();fillCats();$('cat').value=id;render();renderCM();};
+fillCats();
+$('addBtn').onclick=add;
+$('inp').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();add();}});
+$('wclose').onclick=function(){$('wall').classList.remove('show');};
+$('pclose').onclick=function(){$('prof').classList.remove('show');};
+var delId=null;
+function askDel(h){delId=h.id;$('dname').textContent='«'+h.name+tr('» и вся её история будут удалены.');$('delov').classList.add('show');}
+$('dno').onclick=function(){delId=null;$('delov').classList.remove('show');};
+$('dyes').onclick=function(){xpOnDelete(delId);state.habits=state.habits.filter(function(z){return z.id!==delId;});delId=null;save();$('delov').classList.remove('show');render();buzz();};
+$('meBtn').onclick=openProf;
+var demoBan=false;
+function buy(i){/* TODO: бот создаёт счёт в Stars, затем tg.openInvoice(link,cb). Сейчас демо. */
+ if(demoBan){toast(tr('Аккаунт ограничен: синхронизация и оплата отключены'));return;}
+ var now=Date.now(),base=(state.plan===i&&state.planUntil>now)?state.planUntil:now;state.plan=i;state.planUntil=base+30*864e5;save();renderPlans();render();toast(tr('Тариф «')+PLANS[i].n+tr('» до ')+fmt(state.planUntil)+tr(' (демо)'));}
+var ITEMS=[
+{id:'t1',k:'theme',n:tr('Тема «Закат»'),p:150,v:'#FF8A5B'},{id:'t2',k:'theme',n:tr('Тема «Лес»'),p:150,v:'#34D399'},{id:'t3',k:'theme',n:tr('Тема «Неон»'),p:150,v:'#F472B6'},
+{id:'f1',k:'frame',n:tr('Рамка «Огонь»'),p:120,v:'#F0713C'},{id:'f2',k:'frame',n:tr('Рамка «Лёд»'),p:120,v:'#5CC8FF'},
+{id:'n1',k:'title',n:tr('Титул «Ранняя пташка»'),p:100,v:'Ранняя пташка'},{id:'n2',k:'title',n:tr('Титул «Железная воля»'),p:100,v:'Железная воля'},{id:'n3',k:'title',n:tr('Титул «Без выходных»'),p:100,v:'Без выходных'}];
+function art(it){var c=it.v,i=it.id;
+ if(it.k==='theme'){var g={t1:['#FFB36B','#7A2E8E'],t2:['#0E5A44','#34D399'],t3:['#1B0B3D','#F472B6']}[i];
+  var sc={t1:'<circle cx="60" cy="36" r="14" fill="#FFE29A"/><path d="M0 60 Q30 38 60 56 T120 50 V80 H0Z" fill="#3A1550"/>',
+   t2:'<path d="M8 58 L20 28 L32 58Z M28 58 L44 20 L60 58Z M56 58 L70 32 L84 58Z M80 58 L96 24 L112 58Z" fill="#0A3A2A"/>',
+   t3:'<circle cx="60" cy="38" r="16" fill="#F472B6" opacity=".9"/><path d="M0 50 H120 M0 58 H120 M20 48 L0 80 M60 48 V80 M100 48 L120 80" stroke="#7C3AED" stroke-width="1" fill="none"/>'}[i];
+  return '<svg viewBox="0 0 120 80" width="100%" style="border-radius:12px;display:block"><defs><linearGradient id="g'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+g[0]+'"/><stop offset="1" stop-color="'+g[1]+'"/></linearGradient></defs><rect width="120" height="80" fill="url(#g'+i+')"/>'+sc+'<rect x="8" y="58" width="104" height="16" rx="8" fill="rgba(10,15,36,.78)"/><circle cx="19" cy="66" r="4.5" fill="none" stroke="'+c+'" stroke-width="2.5"/><rect x="30" y="63" width="40" height="6" rx="3" fill="#fff" opacity=".6"/><rect x="82" y="61" width="26" height="10" rx="5" fill="'+c+'"/></svg>';}
+ if(it.k==='frame')return '<svg viewBox="0 0 120 70" width="100%" style="display:block"><circle cx="60" cy="35" r="26" fill="none" stroke="'+c+'" stroke-width="4"/><circle cx="60" cy="35" r="22" fill="var(--accent)"/><circle cx="60" cy="29" r="7" fill="var(--on-accent)"/><path d="M46 51 Q60 37 74 51Z" fill="var(--on-accent)"/></svg>';
+ return '<div style="text-align:center;padding:8px 0"><span style="display:inline-block;border:2px solid var(--accent);border-radius:999px;padding:6px 16px;font-weight:800">🏅 '+tr(it.v)+'</span></div>';}
+function renderShop(){$('scoins').textContent='🪙 '+state.coins;var w=$('items');w.innerHTML='';
+ ITEMS.forEach(function(it){var own=state.owned[it.id],eq=state.eq[it.k]===it.v,d=el('div','plan'+(eq?' cur':''));var pv=el('div');pv.innerHTML=art(it);pv.style.marginBottom='8px';d.appendChild(pv);d.appendChild(el('h3','',it.n));
+  var b=el('button','btn',eq?tr('Снять'):(own?tr('Надеть'):tr('Купить · ')+it.p+' 🪙'));
+  b.onclick=function(){function go(){if(!own){state.coins-=it.p;state.owned[it.id]=1;}if(eq)delete state.eq[it.k];else state.eq[it.k]=it.v;save();render();renderShop();}
+   if(own){go();return;}if(state.coins<it.p){toast(tr('Не хватает монет: нужно ')+it.p);return;}confirmBuy(it.n+' · '+it.p+' 🪙',go);};
+  d.appendChild(b);w.appendChild(d);});}
+$('gdec').onclick=function(){renderShop();$('shop').classList.add('show');};
+$('sclose').onclick=function(){$('shop').classList.remove('show');};
+var cfFn=null;function confirmBuy(t,f){$('cfm').textContent=t;cfFn=f;$('cf').classList.add('show');}
+$('cfn').onclick=function(){cfFn=null;$('cf').classList.remove('show');};
+$('cfy').onclick=function(){var f=cfFn;cfFn=null;$('cf').classList.remove('show');if(f)f();};
+/* Партнёрские задания: сюда позже добавим {id,t,r,url}; проверку выполнения нужно делать на сервере */
+var QUESTS=[{id:'all',t:tr('Выполни все привычки на сегодня (от 3)'),r:10,ok:function(){return stats().perfect;}},
+ {id:'three',t:tr('Отметь 3 привычки сегодня'),r:5,ok:function(){return stats().today>=3;}},
+ {id:'play',t:tr('Сыграй в любую игру'),r:3,ok:function(){return ['a','b','c'].some(function(g){return (state.plays[ago(0)+g]||0)>0;});}}];
+
+function renderTasks(){Object.keys(state.q).forEach(function(k){if(k.indexOf(ago(0))!==0)delete state.q[k];});
+ $('tcoins').textContent='🪙 '+state.coins;var w=$('tq');w.innerHTML='';
+ QUESTS.forEach(function(q){var key=ago(0)+q.id,d=el('div','row'),i=el('div','info');d.style.setProperty('--c','var(--accent)');i.appendChild(el('div','name',q.t));d.appendChild(i);
+  var got=state.q[key],ok=q.ok(),b=el('button','btn',got?tr('Получено'):(ok?tr('Забрать')+' +'+q.r+' 🪙':tr('Не выполнено')+' · +'+q.r));b.disabled=!!got||!ok;b.style.width='auto';b.style.marginTop='0';
+  b.onclick=function(){state.q[key]=1;state.coins+=q.r;save();render();renderTasks();toast('+'+q.r+' 🪙');};d.appendChild(b);w.appendChild(d);});}
+$('opq').onclick=function(){renderTasks();$('tk').classList.add('show');};
+$('tclose').onclick=function(){$('tk').classList.remove('show');};
+var SUPPORT='https://t.me/YOUR_SUPPORT_USERNAME'; /* TODO: ссылка на аккаунт или бота поддержки */
+function openSupport(){try{if(tg&&tg.openTelegramLink){tg.openTelegramLink(SUPPORT);return;}}catch(e){}try{window.open(SUPPORT,'_blank');}catch(e){}}
+$('sup').onclick=openSupport;$('sup2').onclick=openSupport;
+$('srch').oninput=function(){SQ=this.value.trim().toLowerCase();render();};
+function openPlans(){renderPlans();$('wall').classList.add('show');}
+function renderPlans(){var w=$('plans');w.innerHTML='';
+ var perks=[[],[tr('До 10 привычек'),tr('+10% монет в играх'),tr('Значок «Старт»')],[tr('До 15 привычек'),tr('+25% монет в играх'),tr('Серебряные достижения'),tr('Значок «Плюс»')],[tr('До 30 привычек'),tr('+50% монет в играх'),tr('Золотые и серебряные достижения'),tr('Золотая рамка аватара и титул «Легенда»')]];
+ PLANS.forEach(function(p,i){if(!i)return;var d=el('div','plan'+(state.plan===i?' cur':''));d.appendChild(el('h3','',p.n+' · '+p.price+' ⭐'+(state.plan===i?tr(' · до ')+fmt(state.planUntil):'')));
+  var u=el('ul');perks[i].forEach(function(x){u.appendChild(el('li','',x));});d.appendChild(u);
+  var b=el('button','btn',state.plan===i?tr('Продлить на 30 дней'):tr('Выбрать'));b.onclick=function(){confirmBuy(PLANS[i].n+' · '+p.price+' ⭐',function(){buy(i);});};d.appendChild(b);w.appendChild(d);});}
+var gt=null;function slotCost(){return 400+200*state.slots;}
+var LIMIT=true;
+function left(g){return LIMIT?2-(state.plays[ago(0)+g]||0):1;}
+function lt(g){return LIMIT?tr(' (попыток сегодня: ')+left(g)+')':'';}
+function gmenu(){$('gcoins').textContent='🪙 '+state.coins+tr(' · бонус подписки +')+Math.round(PLANS[state.plan].b*100)+'%';
+ $('g1').textContent=tr('⚡ Лови искры')+lt('a');$('g2').textContent=tr('➕ Быстрый счёт')+lt('b');
+ $('gshop').textContent=state.slots>=5?tr('Все дополнительные слоты куплены'):tr('+1 слот привычки · ')+slotCost()+tr(' 🪙 (куплено ')+state.slots+tr(' из 5)');
+ $('g3').textContent=tr('🐦 Птичка')+lt('c');$('gmenu').style.display='';$('garea').style.display='none';}
+function finish(g,score,per,mx){gRunning=false;var gain=Math.round(Math.min(score*per,mx)*(1+PLANS[state.plan].b));
+ state.plays[ago(0)+g]=(state.plays[ago(0)+g]||0)+1;state.coins+=gain;save();render();
+ /* после игры остаёмся на экране результата: случайное нажатие не запускает другую игру */
+ var a=$('garea');$('gmenu').style.display='none';a.style.display='';a.innerHTML='';$('gcoins').textContent='🪙 '+state.coins;
+ var b1=el('button','btn',tr('Играть снова')),b2=el('button','btn alt',tr('В меню'));
+ a.appendChild(el('h2','',tr('Игра окончена: +')+gain+' 🪙'));a.appendChild(el('p','st',tr('Очки: ')+score));a.appendChild(b1);a.appendChild(b2);
+ var cd=2,lab=function(){b1.textContent=tr('Играть снова')+(cd>0?' · '+cd:'');b2.textContent=tr('В меню')+(cd>0?' · '+cd:'');};
+ b1.disabled=b2.disabled=true;lab();var lk=setInterval(function(){cd--;lab();if(cd<=0){clearInterval(lk);b1.disabled=b2.disabled=false;}},700);
+ b1.onclick=function(){startGame(({a:gA2,b:gB2,c:gF})[g]);};b2.onclick=gmenu;}
+var raf=0,gc=null,gmi=null,resumeAmb=false,gRunning=false;
+function stopGames(){clearInterval(gt);gt=null;cancelAnimationFrame(raf);raf=0;gameMusic(false);gRunning=false;}
+function startGame(f){stopGames();gRunning=true;f();if(!gt&&!raf)gRunning=false;}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&gRunning){stopGames();gmenu();}});
+function snd(f,d,ty,v){if(!gc)return;try{var t=gc.currentTime,o=gc.createOscillator(),g=gc.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v||.05,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(gc.out||gc.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+function gameMusic(go){clearInterval(gmi);if(!go){if(gc){try{gc.close();}catch(e){}gc=null;}return;}
+ try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;gc=new AC();gc.resume();var lp2=gc.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=2500;lp2.connect(gc.destination);gc.out=lp2;}catch(e){gc=null;return;}
+ var M=[523,659,784,659,587,740,880,740,523,659,784,988,880,784,659,587],i=0;
+ gmi=setInterval(function(){snd(M[i%16]/2,.2,'triangle',.045);if(i%4===0)snd(M[i%16]/4,.3,'sine',.07);i++;},150);}
+function gA2(){if(left('a')<1){toast(tr('На сегодня попытки закончились'));return;}
+ var a=$('garea'),sc=0,t=20,ms=0,nx=500,ar;$('gmenu').style.display='none';a.style.display='';
+ a.innerHTML='<div class="st" id="gi"></div><div class="arena" id="ar"></div>';ar=$('ar');
+ function info(){$('gi').textContent=tr('Очки: ')+sc+tr(' · осталось ')+t+tr(' с · бомба забирает 5 очков');}
+ function spawn(){if(ar.children.length>=3)return;var bomb=Math.random()<.3,b=el('button','spark'+(bomb?' bomb':''),bomb?'💣':'✦');
+  b.setAttribute('aria-label',bomb?tr('Бомба'):tr('Искра'));b.style.left=Math.random()*80+'%';b.style.top=Math.random()*80+'%';
+  b.onclick=function(){if(bomb){sc=Math.max(0,sc-5);buzz('heavy');}else{sc++;buzz();}b.remove();info();};
+  ar.appendChild(b);setTimeout(function(){b.remove();},bomb?1800:1300);}
+ info();gt=setInterval(function(){ms+=100;if(ms>=nx){spawn();nx=ms+500+Math.random()*600;}
+  if(ms%1000===0){t--;info();if(t<=0){clearInterval(gt);finish('a',sc,1,20);}}},100);}
+function mk(l){var R=function(n,m){return n+Math.floor(Math.random()*(m-n+1));},k=R(0,Math.min(l,3)),x,y,z;
+ if(k===0){x=R(10,40);y=R(5,30);return Math.random()<.5?[x+' + '+y,x+y]:[(x+y)+' − '+y,x];}
+ if(k===1){x=R(3,9);y=R(3,9);return [x+' × '+y,x*y];}
+ if(k===2){y=R(3,9);z=R(3,12);return [(y*z)+' ÷ '+y,z];}
+ x=R(3,9);y=R(3,9);z=R(5,30);return [x+' × '+y+' + '+z,x*y+z];}
+function gB2(){if(left('b')<1){toast(tr('На сегодня попытки закончились'));return;}
+ var a=$('garea'),sc=0,cr=0,t=30,ms=0,qt=10000;$('gmenu').style.display='none';a.style.display='';
+ a.innerHTML='<div class="st" id="gi"></div><div class="xp" style="margin:8px 0"><i id="qb" style="width:100%;transition:none"></i></div><h2 id="gq"></h2><div class="opts" id="go"></div>';
+ function info(){$('gi').textContent=tr('Очки: ')+sc+tr(' · уровень ')+(Math.min(Math.floor(cr/3),3)+1)+tr(' · осталось ')+t+tr(' с · ошибка или пауза: −1');}
+ function miss(m){sc=Math.max(0,sc-1);buzz('heavy');toast(m);}
+ function q(){qt=10000;var p=mk(Math.floor(cr/3)),r=p[1],d=1+Math.floor(Math.random()*4);
+  var w=[];while(w.length<2){var z=r+Math.floor(Math.random()*9)-4;if(z!==r&&z>=0&&w.indexOf(z)<0)w.push(z);}var o=[r,w[0],w[1]].sort(function(){return Math.random()-.5;});$('gq').textContent=p[0]+' = ?';var g=$('go');g.innerHTML='';
+  o.forEach(function(v){var b=el('button','btn',v);b.onclick=function(){if(v===r){sc++;cr++;buzz();}else miss(tr('Неверно: −1'));info();q();};g.appendChild(b);});}
+ q();info();gt=setInterval(function(){ms+=100;qt-=100;$('qb').style.width=Math.max(0,qt/100)+'%';
+  if(qt<=0){miss(tr('Время на ответ вышло: −1'));info();q();}
+  if(ms%1000===0){t--;info();if(t<=0){clearInterval(gt);finish('b',sc,2,24);}}},100);}
+function gF(){if(left('c')<1){toast(tr('На сегодня попытки закончились'));return;}
+ if(on){music();resumeAmb=true;}
+ var a=$('garea');$('gmenu').style.display='none';a.style.display='';
+ a.innerHTML='<div class="st">'+tr('Нажимайте на экран, чтобы взлететь и пролетать между труб')+'</div><canvas id="cv" width="320" height="420" style="width:100%;border-radius:14px;margin-top:8px;touch-action:manipulation"></canvas>';
+ var c=$('cv').getContext('2d'),W=320,H=420,GAP=145,spawned=0,fin=null,by=200,vy=0,pipes=[],fr=0,sc=0,dead=false,started=false;
+ gameMusic(true);
+ $('cv').onpointerdown=function(e){e.preventDefault();if(dead)return;started=true;vy=-4.2;snd(520,.07,'triangle',.07);};
+ function draw(){c.fillStyle='#7EC8F5';c.fillRect(0,0,W,H);
+  pipes.forEach(function(p){c.fillStyle='#3FA34D';c.fillRect(p.x,0,44,p.top);c.fillRect(p.x,p.top+p.g,44,H);c.fillStyle='#2D7A39';c.fillRect(p.x-3,p.top-14,50,14);c.fillRect(p.x-3,p.top+p.g,50,14);});
+  if(fin){for(var k=0;k<H/12;k++){c.fillStyle=k%2?'#fff':'#14203A';c.fillRect(fin.x,k*12,8,12);c.fillStyle=k%2?'#14203A':'#fff';c.fillRect(fin.x+8,k*12,8,12);}}c.fillStyle='#E8D48B';c.fillRect(0,H-8,W,8);
+  c.save();c.translate(60,by);c.rotate(Math.max(-.5,Math.min(1,vy*.1)));c.fillStyle='#FFD23F';c.beginPath();c.arc(0,0,12,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(5,-3,4,0,7);c.fill();c.fillStyle='#14203A';c.beginPath();c.arc(6,-3,2,0,7);c.fill();c.fillStyle='#F0713C';c.fillRect(10,1,8,4);c.restore();
+  c.fillStyle='#fff';c.font='800 32px Manrope,sans-serif';c.textAlign='center';c.fillText(sc+' / 15',W/2,48);}
+ function end(win){dead=true;clearInterval(gmi);snd(win?880:150,.3,win?'sine':'sawtooth',.08);var g0=gc;gc=null;setTimeout(function(){try{g0.close();}catch(e){}},400);finish('c',sc,2,30);}
+ var last=0;function loop(ts){var dt=last?Math.min(2,(ts-last)/16.67):1;last=ts||0;
+  if(started){var spd=Math.min(2.6,1.85+sc*.05);vy=Math.min(vy+.22*dt,5);by+=vy*dt;
+   if(spawned<15&&(!pipes.length||pipes[pipes.length-1].x<W-200)){var g=Math.max(104,150-spawned*3.2);pipes.push({x:W,top:50+Math.random()*(H-g-100),g:g,p:false});spawned++;}
+   if(spawned>=15&&!fin&&pipes[pipes.length-1].x<W-200)fin={x:W};
+   pipes.forEach(function(p){p.x-=spd*dt;if(!p.p&&p.x+44<48){p.p=true;sc++;snd(880,.05,'sine',.08);}});
+   pipes=pipes.filter(function(p){return p.x>-50;});
+   var hit=by<12||by>H-20;
+   pipes.forEach(function(p){if(72>p.x&&48<p.x+44&&(by-12<p.top||by+12>p.top+p.g))hit=true;});
+   if(fin){fin.x-=spd*dt;if(!hit&&fin.x<48){draw();end(true);return;}}if(hit){draw();end();return;}
+  }else{by=200+Math.sin(Date.now()/250)*6;}
+  draw();raf=requestAnimationFrame(loop);}
+ loop();}
+$('g1').onclick=function(){startGame(gA2);};$('g2').onclick=function(){startGame(gB2);};$('g3').onclick=function(){startGame(gF);};
+$('gshop').onclick=function(){if(state.slots>=5){toast(tr('Больше слотов купить нельзя'));return;}
+ var cost=slotCost();if(state.coins<cost){toast(tr('Не хватает монет: нужно ')+cost);return;}
+ confirmBuy(tr('+1 слот привычки · ')+cost+' 🪙',function(){state.coins-=cost;state.slots++;save();render();gmenu();toast(tr('Слот куплен: лимит привычек ')+cap());});};
+$('opg').onclick=function(){gmenu();$('gm').classList.add('show');};
+$('gclose').onclick=function(){stopGames();if(resumeAmb&&!on)music();resumeAmb=false;$('gm').classList.remove('show');};
+$('opp').onclick=openPlans;
+/* Фоновая музыка: мягкие аккорды, синтезируются в браузере (без файлов). Включается только по нажатию. */
+var ctx=null,master=null,timer=null,on=false;
+var CH=[[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,392],[164.8,207.7,246.9,329.6]],ci=0;
+function chord(){if(ctx.state!=='running')return;var f=CH[ci++%CH.length],t=ctx.currentTime;
+ [f[0]/2,f[1],f[2],f[3]].forEach(function(q,k){var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.value=q;
+  g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(k===0?.16:.09,t,1.2);g.gain.setTargetAtTime(0,t+4,1.1);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+11);});}
+function music(){var b=$('mus');
+ try{if(!on){var AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast(tr('Музыка не поддерживается'));return;}
+  if(!ctx){ctx=new AC();master=ctx.createGain();var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1200;lp.Q.value=.3;master.gain.value=0;master.connect(lp);lp.connect(ctx.destination);}
+  ctx.resume();master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.18,ctx.currentTime,.3);chord();timer=setInterval(chord,5500);on=true;}
+ else{clearInterval(timer);on=false;master.gain.setTargetAtTime(0,ctx.currentTime,.1);var c0=ctx;setTimeout(function(){if(!on)c0.suspend();},600);}}catch(e){on=false;toast(tr('Не удалось включить музыку'));}
+ b.setAttribute('aria-pressed',on?'true':'false');}
+$('mus').onclick=music;
+buildOpts();load();fillCats();if(!state.gift100){state.coins+=100;state.gift100=1;save();setTimeout(function(){toast(tr('Тестовый бонус: +100 🪙'));},800);}render();
+try{music();}catch(e){}
+var unl=function(){if(on&&ctx&&ctx.state!=='running'){ctx.resume().then(function(){chord();});}};
+['pointerdown','keydown','touchstart'].forEach(function(n){document.addEventListener(n,unl,{capture:true});});
+/* Закрытие окон: нажатие на затемнённый фон, свайп вниз, клавиша Esc. Каждое окно закрывается своей кнопкой «Закрыть/Отмена», чтобы сработала и её логика. */
+var CLOSERS={wall:'wclose',prof:'pclose',gm:'gclose',shop:'sclose',delov:'dno',lo:'lclose',tk:'tclose',cf:'cfn',cm:'cmx',ed:'edx'};
+function canDismiss(ov){return !!CLOSERS[ov.id]&&ov.classList.contains('show')&&!(ov.id==='gm'&&gRunning);}
+function dismiss(ov){var b=$(CLOSERS[ov.id]);if(b)b.click();else ov.classList.remove('show');}
+var downOn=null;
+document.addEventListener('pointerdown',function(e){downOn=e.target;},true);
+document.addEventListener('click',function(e){var ov=e.target;if(ov&&ov.classList&&ov.classList.contains('ov')&&downOn===ov&&canDismiss(ov))dismiss(ov);},false);
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=document.querySelectorAll('.ov.show');for(var i=o.length-1;i>=0;i--){if(canDismiss(o[i])){dismiss(o[i]);break;}}});
+var sw=null;
+document.addEventListener('touchstart',function(e){sw=null;var t=e.target.closest&&e.target.closest('.sheet');if(!t||e.touches.length!==1)return;var ov=t.parentNode;if(!canDismiss(ov)||t.scrollTop>0)return;
+ if(e.target.closest('input,textarea,select,canvas,button[data-noswipe]'))return;
+ sw={ov:ov,t:t,x:e.touches[0].clientX,y:e.touches[0].clientY,dy:0,on:false,at:Date.now()};},{passive:true});
+document.addEventListener('touchmove',function(e){if(!sw)return;var dy=e.touches[0].clientY-sw.y,dx=e.touches[0].clientX-sw.x;
+ if(!sw.on){if(dy<-6||Math.abs(dx)>12&&Math.abs(dx)>dy){sw=null;return;}if(dy>10&&sw.t.scrollTop<=0)sw.on=true;else return;}
+ if(e.cancelable)e.preventDefault();sw.dy=Math.max(0,dy);sw.t.style.transition='none';sw.t.style.transform='translateY('+sw.dy+'px)';},{passive:false});
+function swEnd(cancel){if(!sw)return;var s=sw;sw=null;if(!s.on)return;var v=s.dy/Math.max(1,Date.now()-s.at);s.t.style.transition='transform .18s ease';
+ if(!cancel&&(s.dy>110||(s.dy>50&&v>0.5))){s.t.style.transform='translateY(110%)';setTimeout(function(){dismiss(s.ov);s.t.style.transition='';s.t.style.transform='';},180);}
+ else{s.t.style.transform='';setTimeout(function(){s.t.style.transition='';},200);}}
+document.addEventListener('touchend',function(){swEnd(false);},{passive:true});
+document.addEventListener('touchcancel',function(){swEnd(true);},{passive:true});
+/* Демо серверных функций: на настоящем сервере подарок присылает администратор командой /gift, а блокировку ставит /ban */
+$('dgift').onclick=function(){if(demoBan){toast(tr('Аккаунт ограничен: синхронизация и оплата отключены'));return;}state.coins+=250;save();render();toast(tr('Подарок: +')+250+' 🪙');};
+$('dban').onclick=function(){demoBan=!demoBan;this.textContent=tr(demoBan?'Снять блокировку (демо)':'Имитировать блокировку');if(demoBan)toast(tr('Аккаунт ограничен: синхронизация и оплата отключены'));};
+})();
+</script>
+</body>
+</html>
